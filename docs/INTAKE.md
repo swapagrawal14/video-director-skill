@@ -33,7 +33,7 @@ A style (hand-drawn, clay, paper, 3D toy, 3D) can be paired with almost any trea
 1. Action sheet: one row per VO sentence: `t, verb, object, close-up?, SFX`. No verb = rewrite the sentence.
 2. Character: master pose from the user's reference, then 5–10 poses (talk, point, explain, hold tool, react,
    thumbs-up) with the master as first reference. Never a single still.
-3. Storyboard sheet (one still per scene) to the USER for a yes. Then render, `motion_qa.py`, deliver.
+3. Storyboard sheet (one still per scene; `scripts/storyboard_sheet.py spec.json` builds it from the real assets) to the USER for a yes. Then render, `motion_qa.py`, deliver.
 
 ## Style reference from the user (learned 2026-11-23, labial bow reel)
 When the user sends a style reference image, match it by IMAGE, not by words:

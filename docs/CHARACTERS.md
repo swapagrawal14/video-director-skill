@@ -37,6 +37,14 @@ current drawing, never limbs swung by code.
 - **Same character everywhere.** Use one style bible plus the model sheet in every pose prompt, and regenerate
   any pose that drifts.
 
+- **Pose packs from a master.** Draw one master host first and get the user's yes. Every pose then uses the
+  master as the FIRST image input (plus the user's style reference second, when there is one), keeps the same
+  framing and crop, and changes one thing only: the pose. A pose that drifts in face, outfit or style is redrawn.
+- **Cut out without eating the coat.** Remove a white background by flood-filling from the top and the upper
+  sides only, so white inside the figure (a lab coat cropped at the frame bottom) stays opaque. For props on
+  white, also fill from the bottom and use a lower threshold (about 215). `scripts/storyboard_sheet.py`
+  has `cutout()` doing both.
+
 ## Asset layout (rigpop-motion format, copied as-is)
 
 ```
