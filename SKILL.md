@@ -86,6 +86,12 @@ Worked example: `examples/limb-salvage-zackd/` (9:16 Hinglish patient-education 
   `index.html` >85 % identical to the example or template, or VO copied from the example.
 
 ## Not a slideshow (hard gate, all engines)
+> **Animation bar: read `docs/ANIMATION_BAR.md` before any character or object animation.** A gesture is 3-5
+> drawn keys (anticipation, action, overshoot, settle) on twos via `motion2d/acting.py` `Gesture`, never one still;
+> moving = `StepCycle` (no sliding); talking = lip-sync + blink (`Face`); objects perform each VO verb, pills are
+> support; stop-motion finish (`StopMo`) for toy-3D/clay/Zack D. No image-to-video models: more drawings and
+> `inbetween.py` only. `lint.py` fails kit bypass and VO lines with no `action`; `motion_qa.py --check --chars`
+> fails holds > 1.5 s, slides, frozen picture and talking without lip-sync. Bar = vid-shark samples.
 - **Objects perform the action the VO describes.** Every VO sentence = a verb on screen: the wire is placed, the
   plier closes, the arrowhead forms, the cast tilts. A drawing that only appears (draw-on, fade, pop) while
   the voice explains the action is a FAIL. Mute test: with sound off the video must still teach.
@@ -124,7 +130,8 @@ This repo exists so that any agent handed its link can make **any kind of video*
 5. **Preview before render.** Always render stills at 4–8 timestamps (`shot.py`) and LOOK at them. Fix framing, overlapping labels, off-screen objects, unreadable text. A full render costs minutes; a still costs a second.
 6. **Facts are sacred.** For educational/medical/technical topics, put exact values on screen (concentrations, times, sizes) and list every protocol-dependent value for the human to verify. End card says "confirm with your protocol/guide".
 7. **Hook in the first second, change every 2–3 s.** Open on motion + a promise, never a logo. Retention rules: `docs/CRAFT.md` §2.
-8. **Nothing ships without `qa.py` PASSED.** Loudness, black/frozen frames, clipping, A/V sync, caption overlap are checked by machine, not by hope.
+8. **Nothing ships without `lint.py` clean, `motion_qa.py --check` MOTION QA PASSED and `qa.py` PASSED.** Never write a custom renderer that skips the acting kit.
+   **Nothing ships without `qa.py` PASSED.** Loudness, black/frozen frames, clipping, A/V sync, caption overlap are checked by machine, not by hope.
 9. **Finish the job.** Deliver the MP4 + thumbnail + title/description/tags (and a social caption if asked). Never stop at "here's the code".
 
 ---

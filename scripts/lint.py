@@ -180,6 +180,27 @@ if os.path.exists(_bp):
         for x in _bs_.check(float(_dur)): E.append(f'beats.json: {x} (docs/CARTOON.md)')
     except Exception as ex:
         E.append(f'beats.json unreadable: {ex}')
+# ---------------- animation bar (docs/ANIMATION_BAR.md): not a slideshow, no kit bypass ----------------
+_LEGACY = os.path.abspath(d).startswith(os.path.join(ROOT, 'examples') + os.sep)   # examples predate the bar: warn only
+_AB = W if _LEGACY else E
+_chars = bool(P.get('characters') or P.get('host') or any(x.get('pose') or x.get('host') or x.get('character') for x in S))
+for i, s in enumerate(S):
+    if (s.get('vo') or '').strip() and s.get('type') not in ('title', 'end') and not (s.get('action') or s.get('actions')):
+        _AB.append(f's{i:02d}: no "action" for this VO line; write what OBJECT/CHARACTER does on screen (verb + object + SFX), '
+                 'labels are support only - docs/ANIMATION_BAR.md')
+for _r, _ds, _fs in os.walk(d):
+    if any(x in _r for x in ('node_modules', 'engines', '__pycache__')): continue
+    for _f in _fs:
+        if not (_f.endswith('.py') and ('render' in _f or 'scene' in _f)): continue
+        _t = open(os.path.join(_r, _f), encoding='utf-8', errors='ignore').read()
+        _uses_chars = _chars or re.search(r"pose_|host|char\(|Cast\(", _t)
+        if not _uses_chars: continue
+        _kit = re.search(r'\b(acting|posepack|inbetween|cartoon|headrig)\b', _t)
+        if not _kit: _AB.append(f'{_f}: custom renderer draws characters without the acting kit (motion2d/acting.py, posepack, inbetween); kit bypass')
+        if not re.search(r'Gesture\(|inbetween|tween\(', _t): _AB.append(f'{_f}: characters only hard-cut between single stills; each gesture needs 3-5 drawn keys (acting.Gesture) or inbetween.py')
+        if not re.search(r'Face\(|mouth|viseme|align', _t): _AB.append(f'{_f}: no lip-sync/blink for on-screen characters (acting.Face, scripts/mouth.py, align.py)')
+        if not re.search(r'MotionLog', _t): _AB.append(f'{_f}: no acting.MotionLog; motion_qa.py --check cannot verify holds/slides')
+        if re.search(r'Image\.blend\([^)]*pose', _t): W.append(f'{_f}: cross-dissolving poses looks like ghosting; use drawn keys or inbetween.py')
 if asjson: print(json.dumps({'errors': E, 'warnings': W}, indent=1))
 else:
     for x in E: print('ERROR', x)

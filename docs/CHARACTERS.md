@@ -10,7 +10,7 @@
    `head.png`), never a stock shape pasted on.
 3. **Calm beats busy.** Hold one body pose per beat (1.5 s or more). Never cycle drawings inside a line.
    Remove wobble before adding motion.
-4. **Watch it before shipping.** Run `scripts/motion_qa.py` on the render and look at the strips. A contact
+4. **Watch it before shipping.** Run `scripts/motion_qa.py out.mp4 --check --chars` (hard gate, docs/ANIMATION_BAR.md), then on the render and look at the strips. A contact
    sheet of single frames hides every one of these problems.
 
 Use `posepack3d.js` (below) only for packs whose drawings share one face.

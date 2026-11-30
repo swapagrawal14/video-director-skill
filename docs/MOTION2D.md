@@ -27,6 +27,8 @@ Why: viewers remember actions, not captions. If you mute the video it should sti
 10. **Render in chunks** when shell commands time out: `motion2d/chunkrender.py` (parallel chunks with warm-up frames, then concat + mux).
 
 ## Characters that ACT: pose packs (read this before animating any character)
+
+**Bar:** `docs/ANIMATION_BAR.md`. Use `acting.py`: `Gesture` (3-5 keys per action), `StepCycle` (no sliding), `Face` (lip-sync + blink), `StopMo` finish, `MotionLog` -> `scripts/motion_qa.py --check --chars`.
 **Never build characters out of SVG / vector shapes / code-drawn puppets.** The person hates that look and it reads as clip-art. Rigging one cut-out with rotating limbs also looks stiff ("characters are still, they're doing nothing"). What works (rigpop-motion method, `motion2d/posepack.py` + `motion2d/sheets.py`):
 
 1. **Design the character once** (full body, AI image, transparent). This is the master reference.
