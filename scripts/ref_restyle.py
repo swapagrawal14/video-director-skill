@@ -99,7 +99,7 @@ def paper(W, H, rgb, seed=2):
 def style_film(im, line, bg):
     g = ImageOps.autocontrast(im.convert('L'), cutoff=0.5)
     W, H = g.size; pad = int(0.07 * max(W, H))
-    C = Image.new('RGBA', (W + 2 * pad, H + 2 * pad), bg + (255,))
+    C = Image.new('RGBA', (W + 2 * pad, H + 2 * pad), (255, 255, 255, 0))   # transparent margin: sits on any stage colour
     glow = Image.new('L', C.size, 0); ImageDraw.Draw(glow).rounded_rectangle([pad - 18, pad - 18, pad + W + 18, pad + H + 18], 46, fill=200)
     C.alpha_composite(Image.merge('RGBA', [Image.new('L', C.size, 255)] * 3 + [glow.filter(ImageFilter.GaussianBlur(22))]))
     film = Image.merge('RGBA', [g, g, g.point(lambda v: min(255, v + 6)), Image.new('L', g.size, 255)])

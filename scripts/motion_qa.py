@@ -41,8 +41,15 @@ def strips():
         print(out)
 
 
-def frozen_spans(fps=12, w=96, h=170, thr=0.6):
+def _probe_wh():
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', a.video], capture_output=True, text=True).stdout.strip().split(',')
+    return int(r[0]), int(r[1])
+
+
+def frozen_spans(fps=12, w=None, h=None, thr=0.6):
     """mean abs pixel diff between consecutive low-res frames; spans under thr longer than max-still"""
+    if w is None:   # keep the video's own aspect (a 16:9 video squashed into a 9:16 thumbnail hides lip-sync and small acting)
+        vw, vh = _probe_wh(); w, h = (96, 170) if vh >= vw else (170, 96)
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', a.video, '-vf', f'fps={fps},scale={w}:{h},format=gray',
                           '-f', 'rawvideo', '-'], capture_output=True).stdout
     f = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.float32)

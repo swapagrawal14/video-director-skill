@@ -22,10 +22,16 @@ UA = {'User-Agent': 'video-director-skill/1.0 (reference fetch; github.com/swapa
 API = 'https://commons.wikimedia.org/w/api.php'
 
 
-def get(url, binary=False):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
-        b = r.read()
-    return b if binary else json.loads(b)
+def get(url, binary=False, tries=5):
+    import time, urllib.error
+    for k in range(tries):          # Commons rate-limits bursts (HTTP 429): back off and retry
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                b = r.read()
+            return b if binary else json.loads(b)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or k == tries - 1: raise
+            time.sleep(float(e.headers.get('Retry-After') or 0) or 3 * (k + 1))
 
 
 def strip(h):
@@ -65,10 +71,10 @@ def sheet(files, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('query', nargs='?'); ap.add_argument('-o', '--out', required=True)
-    ap.add_argument('-n', type=int, default=6); ap.add_argument('--url', action='append', default=[])
+    ap.add_argument('-n', type=int, default=6); ap.add_argument('--url', action='append', default=[]); ap.add_argument('--loose', action='store_true')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     items = search(a.query, a.n) if a.query else []
-    if a.query and len(items) < a.n:          # loosen: drop words from the end until enough real images show up
+    if a.loose and a.query and len(items) < a.n:   # loosen (opt-in: dropped words pull unrelated hits, e.g. 'Waters' -> Roger Waters): drop words from the end until enough real images show up
         words = a.query.split(); seen = {i['title'] for i in items}
         while len(words) > 1 and len(items) < a.n:
             words = words[:-1]
@@ -82,6 +88,7 @@ def main():
             im = Image.open(io.BytesIO(get(it['url'], True)))
         except Exception as e:
             print('skip', it['title'], e, file=sys.stderr); continue
+        import time; time.sleep(1.0)
         f = os.path.join(a.out, f'ref_{i:02d}.jpg'); im.convert('RGB').save(f, quality=92)
         it.update(file=f, w=im.width, h=im.height); meta.append(it); files.append(f)
         print(f'{f}: {it["title"]} | {it["author"][:60]} | {it["license"]}')
