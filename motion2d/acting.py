@@ -187,3 +187,59 @@ class MotionLog:
 
     def save(self, path='motion.json'):
         json.dump({'fps': self.fps, 'chars': self.d}, open(path, 'w'))
+
+
+# ---------------------------------------------------------------- speech-driven acting (Rigpop Talk approach)
+# A gesture fires only when a word MEANS it. Between gestures the body rests in its base drawing while the
+# face acts (lip-sync, blinks) and the head bobs with the voice loudness. Never cycle gestures on a timer:
+# a point / thumbs-up every second with no reason reads as random twitching (creator feedback, Nov 2026).
+GESTURE_WORDS = {
+    'wave':   ['hello', 'hi', 'hey', 'namaste', 'namaskar', 'bye', 'welcome', 'doston', 'dosto'],
+    'point':  ['idea', 'tip', 'first', 'pehla', 'pehle', 'second', 'doosra', 'third', 'teesra', 'important',
+               'zaroori', 'dhyan', 'listen', 'yaad', 'note', 'dekho', 'dekhiye', 'yahan', 'here', 'look', 'step'],
+    'thumbs': ['great', 'best', 'yes', 'badhiya', 'accha', 'achha', 'perfect', 'sahi', 'ideal', 'easy', 'done', 'ready'],
+    'open':   ['why', 'what', 'how', 'kyun', 'kyu', 'kya', 'kaise', 'kaisa', 'kaun', 'kaunsa', 'kab', 'kahan', 'kitna'],
+    'warn':   ['never', 'mat', 'galti', 'mistake', 'avoid', 'careful', 'danger', 'warning', 'khatra', 'bachna', 'nahi'],
+}
+
+
+def _norm(w):
+    return ''.join(ch for ch in w.lower() if ch.isalnum())
+
+
+def speech_beats(words, gestures, rest, lexicon=None, min_gap=2.2, lead=0.22, hold=1.1, idle_every=None):
+    """words: [{"w","start","end"}] (scripts/align.py or words_whisper.py, absolute seconds).
+    gestures: {kind: Gesture} for any of wave/point/thumbs/open/warn (missing kinds are skipped).
+    rest: the base body drawing name. Returns acting_track beats: each triggered gesture starts `lead` s
+    before its word (anticipation lands on the word), holds `hold` s, then plays back to `rest`.
+    idle_every: optional seconds; only if a stretch is longer than this with no trigger, one soft 'open'
+    (explaining) gesture is placed on the start of the next word. Default None = face-only acting."""
+    lex = lexicon or GESTURE_WORDS
+    rev = {_norm(x): k for k, xs in lex.items() for x in xs}
+    beats, last = [(0.0, rest)], -1e9
+    for w in words:
+        k = rev.get(_norm(w.get('w', w.get('word', ''))))
+        t = float(w.get('start', w.get('s', 0)))
+        if k is None and idle_every and t - last > idle_every and 'open' in gestures: k = 'open'
+        if k is None or k not in gestures or t - last < min_gap: continue
+        g = gestures[k]; t0 = max(0.0, t - lead)
+        beats.append((t0, g))
+        back = Gesture(list(reversed(g.keys)) + [rest], [STEP * 2] * len(g.keys))
+        beats.append((t0 + g.dur + hold, back)); last = t
+    return beats
+
+
+class HeadBob:
+    """Head/torso bob that follows how loud the voice is (Rigpop Talk). env: Face.envelope output (100 fps).
+    at(t) -> (dy_px, rot_deg). Quantised to twos so it stays in the stop-motion rhythm."""
+
+    def __init__(self, env, fps=100, amp_px=7.0, amp_rot=1.6, smooth=0.12):
+        self.fps, self.amp, self.rot = fps, amp_px, amp_rot
+        n = max(1, int(smooth * fps)); k = np.ones(n) / n
+        self.e = np.convolve(np.asarray(env, float), k, mode='same') if len(env) else np.zeros(1)
+
+    def at(self, t):
+        tq, step = on_twos(t)
+        i = min(int(tq * self.fps), len(self.e) - 1)
+        v = float(self.e[i]) if i >= 0 else 0.0
+        return -self.amp * v, self.rot * v * math.sin(step * 0.9)

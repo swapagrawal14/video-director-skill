@@ -11,10 +11,11 @@
   - sliding feet                                                                           -> acting.StepCycle, never a still moving on x
 
 2) HARD GATE (docs/ANIMATION_BAR.md), machine-checked, exit 1 on FAIL:
-   python3 scripts/motion_qa.py out.mp4 --check [--motion motion.json] [--max-still 1.5] [--max-hold 1.5]
+   python3 scripts/motion_qa.py out.mp4 --check [--motion motion.json] [--max-still 1.5] [--max-hold 1.5] [--max-talk-hold 5]
    FAIL when:
   - frozen picture: the frame barely changes for longer than --max-still seconds (slideshow)
-  - motion.json: a character shows the same drawing for longer than --max-hold seconds
+  - motion.json: a character shows the same drawing for longer than --max-hold seconds (a talking rest with
+    >= 3 changing mouth shapes may hold up to --max-talk-hold, Rigpop Talk style)
   - motion.json: a character travels while showing a non-cycle drawing (slide)
   - motion.json: a character marked talk=True never changes viseme (no lip-sync)
   - motion.json missing while the video has characters (--chars): the render bypassed the acting kit
@@ -26,7 +27,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('video'); ap.add_argument('--at'
 ap.add_argument('--fps', type=float, default=10); ap.add_argument('--crop', default=''); ap.add_argument('-o', default='qa')
 ap.add_argument('--check', action='store_true'); ap.add_argument('--motion', default='')
 ap.add_argument('--chars', action='store_true', help='video has on-screen characters: motion.json is required')
-ap.add_argument('--max-still', type=float, default=1.5); ap.add_argument('--max-hold', type=float, default=1.5)
+ap.add_argument('--max-still', type=float, default=1.5); ap.add_argument('--max-hold', type=float, default=1.5); ap.add_argument('--max-talk-hold', type=float, default=5.0)
 a = ap.parse_args()
 
 
@@ -62,16 +63,21 @@ def check_motion(path):
     M = json.load(open(path)); fps = M['fps']
     for who, rows in M['chars'].items():
         rows.sort(key=lambda r: r[0]); run0 = rows[0]; talk_vis, talking, slid = set(), False, False
+        run_vis, run_chg = set(), 0          # a talking hold: body rests, face lip-syncs (Rigpop Talk) -> allowed longer
+        def lim():
+            return a.max_talk_hold if len(run_vis - {None}) >= 3 and run_chg >= 4 else a.max_hold
         for prev, r in zip(rows, rows[1:]):
             fr, dr, x, y, vis, cyc, talk = r
             if talk: talking = True; talk_vis.add(vis)
-            if dr != run0[1] or fr - prev[0] > 1:
-                if (prev[0] - run0[0]) / fps > a.max_hold:
-                    E.append(f'{who}: drawing "{run0[1]}" held {(prev[0]-run0[0])/fps:.1f}s at {run0[0]/fps:.1f}s (> {a.max_hold}s); add a gesture or acting beat')
-                run0 = r
+            if talk: run_vis.add(vis); run_chg += vis != prev[4]
+            cut = fr - prev[0] == 1 and max(abs(x - prev[2]), abs(y - prev[3])) > 40   # one-frame jump = scene cut, not a slide
+            if dr != run0[1] or fr - prev[0] > 1 or cut:
+                if (prev[0] - run0[0]) / fps > lim():
+                    E.append(f'{who}: drawing "{run0[1]}" held {(prev[0]-run0[0])/fps:.1f}s at {run0[0]/fps:.1f}s (> {lim()}s); add a gesture or acting beat')
+                run0 = r; run_vis, run_chg = set(), 0
             if not cyc and dr == run0[1] and max(abs(x - run0[2]), abs(y - run0[3])) > 12 and not slid:
                 E.append(f'{who}: slides {max(abs(x-run0[2]),abs(y-run0[3])):.0f}px by {fr/fps:.2f}s on still drawing "{dr}"; use acting.StepCycle'); slid = True
-        if (rows[-1][0] - run0[0]) / fps > a.max_hold:
+        if (rows[-1][0] - run0[0]) / fps > lim():
             E.append(f'{who}: drawing "{run0[1]}" held {(rows[-1][0]-run0[0])/fps:.1f}s at the end')
         if talking and len(talk_vis - {None}) < 3:
             E.append(f'{who}: talks but shows {len(talk_vis - {None})} mouth shapes; add lip-sync (acting.Face / scripts/align.py)')

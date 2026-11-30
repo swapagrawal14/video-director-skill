@@ -15,6 +15,15 @@ out, finger overshoots, settles. Generate the keys from the master pose (same fa
 `posepack.check_registration`). Play with `acting.Gesture(keys, times)` on twos (12 drawings/s), then the hold
 pose stays alive (breath, sway, settle wobble). A hold longer than 1.5 s on one drawing FAILS.
 
+**Gestures follow the words, not a timer** (Rigpop Talk approach). A gesture fires only when the VO says
+something that means it: wave on hello/namaste, point on "important / dekho / pehla / tip", thumbs up on
+"badhiya / sahi / best", open palms on "kyun / kya / kaise", warn on "galti / mat / never". Between those the
+body RESTS in its base drawing and the face acts: lip-sync, blinks, and a head bob that follows the voice
+loudness (`acting.HeadBob`). Build the track with `acting.speech_beats(words, gestures, rest)` from the VO
+word timings (`scripts/align.py` / `words_whisper.py`). Cycling explain/point/thumb every ~1 s to beat the
+hold gate FAILS: it reads as random twitching. A talking rest (>= 3 mouth shapes, changing) may hold up to
+`--max-talk-hold` (5 s); a silent still still fails at 1.5 s.
+
 Budget per character per video: master + 6-8 gestures x 3-4 keys = 20-35 drawings. That is normal.
 
 ## 2. Moving = a step cycle

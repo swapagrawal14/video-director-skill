@@ -107,6 +107,17 @@ Worked example: `examples/limb-salvage-zackd/` (9:16 Hinglish patient-education 
 - **Camera lives:** slow push, stop-motion jitter or line boil; squash/stretch and overshoot on entrances.
 - Write the action list (t, verb, object, SFX) before coding, and check it against the storyboard.
 
+## Real references for accuracy-critical graphics (hard gate, all engines)
+> **Read `docs/REFERENCES.md`.** Instruments, radiograph views, devices, appliances, plates, landmarks: never
+> trust a one-shot AI drawing. Fetch a real image (`scripts/ref_fetch.py`), turn it into the video's look
+> (`scripts/ref_restyle.py`: `film` keeps a radiograph's real grey levels; `kdoodle/riso/ink` restyle a product
+> shot; or an image edit with the REAL image as first reference), then gate it with `scripts/ref_check.py`
+> and look at the overlay. Credit the refs in CREDITS.md.
+
+## Gestures follow the words (Rigpop Talk approach)
+> Characters gesture only on words that mean it (`acting.speech_beats` + `GESTURE_WORDS`), rest between with
+> lip-sync, blinks and a loudness head bob (`acting.HeadBob`). Never cycle gestures on a timer.
+
 ## Unbounded by design
 **This repo is the hub of the author's whole video toolkit.** `docs/ENGINES.md` (and `engines.json`) maps every treatment to the best engine across her repos (vid-shark, vid-liboom, the Rigpop family, swap-studio, clipcast, rangmanch-ar, rigpop-ink, AI-video workflows…). Fetch any of them with `scripts/fetch_engine.sh <name>`; this repo still owns intake, VO, timing, mix, QA and delivery.
 This repo exists so that any agent handed its link can make **any kind of video**. The engines, templates, packs and examples are starting points, never the edge of what is allowed.
