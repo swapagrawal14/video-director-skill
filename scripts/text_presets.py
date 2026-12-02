@@ -16,6 +16,8 @@ CAPTION_PRESETS = {
     'minimal-serif':      'small sentence-case serif, soft shadow, slow fades; no box, no outline',
     'chalk-hand':         'Caveat handwriting in chalk colour, slight tilt and dust blur, words written on one by one',
     'pill':               'white text in a dark rounded pill (the template / braces-tutorial default look)',
+    'ransom-note':        'every letter cut from a different magazine: mixed fonts, colours, paper boxes, small tilts; punch words',
+    'roaming-punch':      'each line lands in a new spot (left, right, top, centre, tilted) and the key word is big in the accent colour',
 }
 LEGACY_STYLES = ('pop', 'karaoke')   # captions.py --style pop|karaoke: the original yellow/white Baloo look, unchanged
 CAPTION_POSITIONS = ('bottom', 'center', 'top', 'lower-third')

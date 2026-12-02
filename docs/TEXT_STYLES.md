@@ -76,6 +76,10 @@ names. Fonts ship in `fonts/` (Baloo 2, Fredoka, Caveat, DejaVu Serif, DejaVu Sa
 | `minimal-serif` | small sentence-case serif, soft shadow, slow fades, no box (bottom) | horror, documentary, emotional, premium | kids, loud reels |
 | `chalk-hand` | Caveat handwriting in chalk colour, slight tilt, words written on one by one (bottom) | chalkboard, classroom, hand-drawn, folk tales | clinical precision, tiny screens |
 | `pill` | white text in a dark box (template / braces default) | series reuse, accessibility-first CC look | anything new paired with `card-rise` |
+| `ransom-note` | every letter cut from a different "magazine": mixed fonts, paper boxes, colours, small tilts; lines alternate upper/lower middle | hooks, punch words, myth-busting, comedy, thrillers, "breaking news" beats | long clinical sentences, calm/medical-serious, horror |
+| `roaming-punch` | each line lands in a new spot (left / right / top / centre, tilted), longest word big in the accent colour | reels with a talking host (text dodges the face), energetic explainers | slow documentary, lower-third tutorials |
+
+**Mix them.** A video does not need one caption look start to finish: e.g. `ransom-note` for the hook line, `roaming-punch` for the body, `minimal-serif` for an emotional beat. Render one `.ass` per section (cut `words.json` by time) and burn them all.
 
 Position override: `--position` or `look.captions_position` (`bottom`, `center`, `top`, `lower-third`).
 Colour override: `--active RRGGBB` (accent) / `--idle RRGGBB` (text). `--upper`, `--max-words N`, `--font NAME`.

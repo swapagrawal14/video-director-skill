@@ -145,6 +145,8 @@ SPEC = {
     'minimal-serif':      dict(font='DejaVu Serif', k=0.62, bold=0, pos='bottom', col=2, mw=7, upper=False),
     'chalk-hand':         dict(font='Caveat', k=1.15, bold=1, pos='bottom', col=2, mw=4, upper=False),
     'pill':               dict(font='Baloo 2', k=0.72, bold=0, pos='bottom', col=2, mw=7, upper=False),
+    'ransom-note':        dict(font='Fredoka', k=0.95, bold=1, pos='center', col=2, mw=3, upper=True),
+    'roaming-punch':      dict(font='Fredoka', k=0.95, bold=1, pos='center', col=2, mw=4, upper=True),
 }
 assert set(SPEC) == set(CAPTION_PRESETS)
 
@@ -271,6 +273,40 @@ def build(name, W, a, R, pos):
         style = sty('&H00FFFFFF', '&H00FFFFFF', bgr(D, 0x60), bgr(D, 0x60), 0, 0, 0, 3, pad, 0)
         for gi, g in enumerate(groups):
             dlg(g[0]['start'], gend(gi, g), "{\\fad(200,200)}" + ' '.join(txt(x) for x in g))
+    elif name in ('ransom-note', 'roaming-punch'):
+        import random
+        rnd = random.Random(7)
+        style = sty(bgr(L), bgr(L), bgr(D), '&H00000000', 1, 0, 0, 3 if name == 'ransom-note' else 1, max(4, fs // 8), 0)
+        FONTS = ['Fredoka', 'Baloo 2', 'DejaVu Serif', 'Caveat', 'DejaVu Sans Mono']
+        PAPER = [L, '#FFFFFF', A, A2, D, '#F4E04D', '#111111']
+        # roaming spots (alignment, x frac, y frac, tilt): never the same spot twice in a row
+        SPOTS = [(4, .07, .30, 4), (6, .93, .36, -4), (5, .50, .22, 0), (4, .07, .62, -3), (6, .93, .66, 3), (5, .50, .72, 0)]
+        last = -1
+        for gi, g in enumerate(groups):
+            ge = gend(gi, g)
+            k = rnd.randrange(len(SPOTS))
+            while k == last: k = rnd.randrange(len(SPOTS))
+            last = k; an, fx, fy, tilt = SPOTS[k]
+            pos = f"\\an{an}\\pos({int(fx * w)},{int(fy * h)})\\frz{tilt}" if name == 'roaming-punch' else f"\\an5\\pos({w // 2},{int(h * (0.30 if gi % 2 else 0.68))})\\frz{rnd.choice([-3, -2, 2, 3])}"
+            key = max(range(len(g)), key=lambda j: len(g[j]['word']))     # longest word = punch word
+            for i, x in enumerate(g):
+                en = g[i + 1]['start'] if i + 1 < len(g) else ge
+                parts = []
+                for j, y in enumerate(g[:i + 1]):
+                    wd = txt(y)
+                    if name == 'ransom-note':
+                        cs = []; rr = random.Random(gi * 1000 + j)   # stable per word: letters never reshuffle
+                        for ch in wd:
+                            bg = rr.choice(PAPER); fg = D if bg in (L, '#FFFFFF', '#F4E04D', A2) else '#FFFFFF'
+                            sc = rr.choice([90, 100, 112, 124])
+                            cs.append(f"{{\\fn{rr.choice(FONTS)}\\1c{bgr(fg)}\\3c{bgr(bg)}\\fscx{sc}\\fscy{sc}\\frz{rr.choice([-6, -3, 0, 3, 6])}}}{ch}")
+                        pop = "{\\fscx135\\fscy135\\t(0,110,\\fscx100\\fscy100)}" if j == i else ''
+                        parts.append(pop + ''.join(cs))
+                    else:
+                        if j == key: parts.append(f"{{\\1c{bgr(A)}\\fscx150\\fscy150}}{wd}{{\\1c{bgr(L)}\\fscx100\\fscy100}}")
+                        elif j == i: parts.append(f"{{\\fscx125\\fscy125\\t(0,100,\\fscx100\\fscy100)}}{wd}{{\\fscx100\\fscy100}}")
+                        else: parts.append(wd)
+                dlg(x['start'], en, '{' + pos + '}' + ' '.join(parts))
     return header(w, h, [style]) + '\n'.join(ev) + '\n', len(groups), len(ev)
 
 

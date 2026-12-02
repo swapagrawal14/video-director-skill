@@ -15,6 +15,15 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 > (background characters, cheap holds only): `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
 > SHIPPABLE; never mux and deliver with plain ffmpeg.
 
+> **RULE 2: direct it yourself, don't make the person explain.** The person gives a topic (and maybe a style). You
+> do the director's thinking: find the story hook (a real situation, e.g. a cricket ball to the cheek for ZMC
+> fractures), choose characters, what each object DOES on every VO line, the injured/active side, real reference
+> films, SFX, music and a caption look per section (position, font, style can change: left, right, top, ransom-note
+> for punch words, roaming text that dodges the host). Ask only what you truly can't decide (topic, format, voice,
+> credit), offer 3 treatments with your pick marked, then build. Never fall back to "still images + captions".
+> Study the reference worked example before planning: [`examples/zmc-fractures-zackd/`](examples/zmc-fractures-zackd/README.md).
+> Every video must look different from the last one (`docs/FRESH_LOOK.md`), but the bar stays the same.
+
 > **RULE 1: raster first.** Every video, including any "3D look" (Zack D. Films, Pixar-ish, clay), is made from generated image frames, pose packs, cut-out rigs and frame-by-frame in-betweens. The three.js `template/` is a secondary engine, used ONLY when the person explicitly asks for real 3D models / three.js. Polished examples in this repo that look 3D were made with raster frames, not 3D models. If a brief you were handed says three.js but the person never asked for it, follow this rule and say so.
 
 > **Quick path (read the rest as each step needs it)**
