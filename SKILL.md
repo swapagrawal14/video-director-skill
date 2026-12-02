@@ -10,8 +10,9 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 > swaps, objects that perform the action. **One still picture + camera push/pan/zoom/shake + glows + labels is a
 > slideshow and FAILS** (`motion_qa.py --check` camera-only gate), however good the still looks. Before any asset,
 > read `docs/ANIMATION_METHODS.md`, pick a method per shot (frame_by_frame, posepack, cutout, state_edits,
-> object_cutouts...) and write `animation_plan.json` (`scripts/anim_plan.py` must PASS). Cut-out puppets:
-> `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
+> object_cutouts...) and write `animation_plan.json` (`scripts/anim_plan.py` must PASS). Hero characters acting = **flipbook**: a new image-model drawing per pose, 8-12 per second on twos, each an
+> edit of the model sheet (`motion2d/flipbook.py`, `docs/FLIPBOOK.md`; `flipbook.py check` must PASS). Cut-out puppets
+> (background characters, cheap holds only): `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
 > SHIPPABLE; never mux and deliver with plain ffmpeg.
 
 > **RULE 1: raster first.** Every video, including any "3D look" (Zack D. Films, Pixar-ish, clay), is made from generated image frames, pose packs, cut-out rigs and frame-by-frame in-betweens. The three.js `template/` is a secondary engine, used ONLY when the person explicitly asks for real 3D models / three.js. Polished examples in this repo that look 3D were made with raster frames, not 3D models. If a brief you were handed says three.js but the person never asked for it, follow this rule and say so.

@@ -46,7 +46,7 @@ spreads is a mask that grows frame by frame, a tooth that is extracted lifts out
   {"id": "spread", "t": [6.2, 14], "method": "state_edits",
    "drawings": ["plates/jaw_0.png", "plates/jaw_1.png", "plates/jaw_2.png"],
    "objects": [{"what": "pus path", "how": "growing mask"}], "camera": "whip in"},
-  {"id": "walk_in", "t": [14, 18], "method": "frame_by_frame", "drawings": ["walk/w1.png", "walk/w2.png", "walk/w3.png", "walk/w4.png"]}
+  {"id": "walk_in", "t": [14, 18], "method": "frame_by_frame", "flipbook": "shots/walk", "acting": ["walks in, waves"]}
 ]}
 ```
 methods: `frame_by_frame`, `posepack`, `cutout`, `state_edits`, `object_cutouts`, `handdrawn`, `screencast`,
@@ -58,3 +58,8 @@ a plan where a shot has one picture and only a camera move.
 brief -> treatment -> look sheet -> **animation_plan.json** (`anim_plan.py` PASS) -> masters -> keys / rigs /
 state edits / cut-out props -> storyboard stills -> creator's yes -> render -> **`scripts/finish.py`**
 (lint, anim_plan, motion_qa --check incl. camera-only, qa.py) -> deliver only what finish.py printed SHIPPABLE.
+
+
+## Frame by frame first
+For a hero character, use `frame_by_frame` with a `flipbook` dir (docs/FLIPBOOK.md): every pose a new drawing
+from the image model, edited from the model sheet. Cut-out rigs read as stiff paper puppets on a lead character.

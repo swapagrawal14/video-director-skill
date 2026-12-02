@@ -1,0 +1,282 @@
+"""Flipbook / frame-by-frame animation: a NEW full drawing for every pose, like Doraemon, Shinchan, Ghibli.
+
+How a studio does it (and how an agent with an image model must do it):
+  1. MODEL SHEET   - one reference drawing of the character (front, neutral), green screen. Every frame is an
+                     EDIT of this reference, never a fresh text-to-image, so face, hair, clothes stay the same.
+  2. TIMING CHART  - per action: KEYS (story poses), BREAKDOWNS (the arc between keys), IN-BETWEENS.
+                     Anime runs 8-12 drawings per second, each held 2 frames ("on twos") at 24 fps;
+                     slow holds on threes, fast actions on ones. A 2 s wave = 10-12 drawings.
+  3. GENERATE      - `plan` writes flipbook.json with one prompt per drawing (pose, arc position, spacing,
+                     what changed vs the previous drawing). The agent generates each with its image tool,
+                     passing the model sheet AND the previous drawing as references.
+  4. CLEAN + REGISTER - `check` keys the green, scales every drawing to the model-sheet height, aligns feet
+                     (or a chosen anchor), and FLAGS drifting drawings (palette, size, silhouette jump) to
+                     regenerate. Never ship a flagged drawing.
+  5. PLAY          - Flipbook(...).at(t) returns the drawing on screen at time t from the timing chart;
+                     optional optical-flow in-betweens (inbetween.py) only for 1-2 missing breakdowns.
+
+  python3 motion2d/flipbook.py plan  --char "boy, black spiky hair, white vest, navy shirt, navy shorts, red shoes" \
+          --action wave --out shots/wave            # writes shots/wave/flipbook.json (prompts + timing)
+  python3 motion2d/flipbook.py check shots/wave     # registers into shots/wave/clean/, prints PASS/REGEN list
+  python3 motion2d/flipbook.py preview shots/wave out.mp4 --bg room.png
+
+  from flipbook import Flipbook
+  fb = Flipbook('shots/wave'); im = fb.at(t)       # PIL RGBA, registered, with fb.drawing_id(t) for MotionLog
+
+Gate: a frame_by_frame shot needs >= 8 distinct drawings per action (anim_plan.py counts them) and
+`check` must PASS. Cut-out rigs (cutout.py) are only for background characters / cheap holds.
+"""
+import argparse, json, os, subprocess, sys
+import numpy as np, cv2
+from PIL import Image
+
+FPS = 24
+
+# Timing templates: (label, kind, hold_frames_at_24fps, pose text). kind: key / breakdown / inbetween
+ACTIONS = {
+    'wave': [
+        ('rest', 'key', 4, 'standing relaxed, both arms down, smiling'),
+        ('antic', 'breakdown', 2, 'slight dip, right shoulder drops, right hand starts to lift, eyes brighten'),
+        ('lift', 'inbetween', 2, 'right arm raised to chest height, elbow bent, palm turning out'),
+        ('up', 'key', 3, 'right arm up beside head, palm open facing viewer, big smile, mouth open'),
+        ('waveL', 'inbetween', 2, 'same pose, hand tilted to the left, fingers trailing (drag)'),
+        ('waveR', 'key', 2, 'same pose, hand tilted to the right'),
+        ('waveL2', 'inbetween', 2, 'hand tilted left again, slight head tilt right'),
+        ('waveR2', 'key', 2, 'hand tilted right, head tilt left'),
+        ('down1', 'breakdown', 2, 'arm coming down, elbow leads, hand trails'),
+        ('down2', 'inbetween', 2, 'arm at waist height, relaxed'),
+        ('settle', 'breakdown', 2, 'arm down, tiny overshoot, body rises slightly'),
+        ('rest2', 'key', 6, 'standing relaxed, both arms down, smiling'),
+    ],
+    'jump': [
+        ('rest', 'key', 4, 'standing relaxed'),
+        ('crouch', 'key', 3, 'deep crouch, knees bent, arms swung back, body squashed'),
+        ('push', 'breakdown', 2, 'legs extending, arms swinging forward, body stretched up'),
+        ('air', 'key', 4, 'in the air, knees tucked, arms up, joyful face'),
+        ('fall', 'inbetween', 2, 'legs reaching down, arms spreading'),
+        ('land', 'key', 3, 'landing squash, knees bent, arms out for balance'),
+        ('recover', 'breakdown', 2, 'rising, slight overshoot up'),
+        ('rest2', 'key', 6, 'standing relaxed, proud grin'),
+    ],
+    'walk': [  # one stride cycle, loop it
+        ('contactR', 'key', 2, 'right heel down in front, left toe behind, arms opposite'),
+        ('downR', 'breakdown', 2, 'weight on right leg, body lowest, knee bent'),
+        ('passR', 'inbetween', 2, 'left leg passing right, body rising'),
+        ('upR', 'breakdown', 2, 'body highest, left leg swinging forward'),
+        ('contactL', 'key', 2, 'left heel down in front, right toe behind, arms opposite'),
+        ('downL', 'breakdown', 2, 'weight on left leg, body lowest'),
+        ('passL', 'inbetween', 2, 'right leg passing left, body rising'),
+        ('upL', 'breakdown', 2, 'body highest, right leg swinging forward'),
+    ],
+    'talk_gesture': [
+        ('rest', 'key', 4, 'standing, arms down, mouth closed'),
+        ('think', 'key', 4, 'finger on chin, eyes up-left'),
+        ('idea', 'breakdown', 2, 'eyebrows up, finger lifting'),
+        ('point', 'key', 4, 'index finger pointing up, mouth open "A"'),
+        ('explainA', 'inbetween', 3, 'both palms open in front, mouth "O"'),
+        ('explainB', 'key', 3, 'palms wider apart, mouth "E"'),
+        ('shrug', 'key', 4, 'shoulders up, palms up, smile'),
+        ('rest2', 'key', 4, 'standing, arms down, smile'),
+    ],
+}
+
+STYLE = ('Same character as the reference image, identical face, hair, outfit, colours, line weight and size. '
+         'Flat 2D TV-anime cel shading (Doraemon / Shinchan style), clean black outlines, full body, '
+         'feet at the same spot, plain pure green #00FF00 background, no shadow on the background, no text.')
+
+
+def plan(char, action, out, custom=None):
+    """Write <out>/flipbook.json: model-sheet prompt, one prompt per drawing, timing chart."""
+    rows = custom or ACTIONS[action]
+    os.makedirs(os.path.join(out, 'raw'), exist_ok=True)
+    frames, prev = [], None
+    for i, (lab, kind, hold, pose) in enumerate(rows):
+        p = f"{STYLE} Character: {char}. Pose ({kind}): {pose}."
+        if prev:
+            p += f" Change only the pose from the previous drawing ({prev}); nothing else changes."
+        frames.append({'i': i, 'label': lab, 'kind': kind, 'hold': int(hold), 'prompt': p,
+                       'file': f'raw/{i:02d}_{lab}.png', 'refs': ['model.png'] + ([frames[-1]['file']] if frames else [])})
+        prev = pose
+    doc = {'action': action, 'fps': FPS, 'character': char, 'anchor': 'feet',
+           'model_sheet': {'file': 'model.png', 'prompt': f"{STYLE} Character: {char}. Model sheet: front view, neutral standing pose, arms relaxed."},
+           'frames': frames, 'loop': action == 'walk'}
+    json.dump(doc, open(os.path.join(out, 'flipbook.json'), 'w'), indent=1)
+    return doc
+
+
+# ---------- cleaning / registration ----------
+
+def key_green(im, lo=40, soft=60):
+    a = np.asarray(im.convert('RGB')).astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    d = g - np.maximum(r, b)                       # greenness
+    alpha = np.clip(255 - (d - lo) * 255 / soft, 0, 255).astype(np.uint8)
+    rgb = a.copy(); spill = d > 0
+    rgb[..., 1][spill] = np.maximum(r, b)[spill]   # despill
+    out = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha])
+    m = (alpha > 40).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n > 1:                                       # keep the character, drop specks
+        keep = np.zeros(n, bool); big = st[1:, cv2.CC_STAT_AREA].max()
+        keep[1:] = st[1:, cv2.CC_STAT_AREA] >= 0.02 * big
+        out[..., 3][~keep[lab]] = 0
+    return Image.fromarray(out, 'RGBA')
+
+
+def bbox(im, thr=40):
+    a = np.asarray(im)[..., 3] > thr
+    ys, xs = np.nonzero(a)
+    if not len(xs):
+        return None
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def _palette(im):
+    a = np.asarray(im.convert('RGBA'))
+    m = a[..., 3] > 128
+    hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV)
+    h = cv2.calcHist([hsv], [0, 1], m.astype(np.uint8), [18, 8], [0, 180, 0, 256])
+    return (h / max(1e-6, h.sum())).astype(np.float32).flatten()
+
+
+def register(im, ref_h, size, anchor='feet', foot_x=None):
+    """Scale so the character's standing height matches ref_h, place feet bottom-centre on `size` canvas."""
+    b = bbox(im)
+    W, H = size
+    cv = Image.new('RGBA', size, (0, 0, 0, 0))
+    if b is None:
+        return cv, 1.0
+    x0, y0, x1, y1 = b
+    s = ref_h / max(1, (y1 - y0))
+    crop = im.crop(b)
+    crop = crop.resize((max(1, int(crop.width * s)), max(1, int(crop.height * s))), Image.LANCZOS)
+    cx = (foot_x if foot_x is not None else W // 2)
+    cv.alpha_composite(crop, (int(cx - crop.width / 2), int(H - 20 - crop.height)))
+    return cv, s
+
+
+def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, keep_height=('crouch', 'land', 'air', 'push', 'down')):
+    """Key, register and gate every drawing. Writes <shot>/clean/*.png and <shot>/check.json.
+    Poses whose label hints a height change (crouch, air...) keep their raw scale relative to the model sheet."""
+    doc = json.load(open(os.path.join(shot, 'flipbook.json')))
+    os.makedirs(os.path.join(shot, 'clean'), exist_ok=True)
+    model = key_green(Image.open(os.path.join(shot, doc['model_sheet']['file'])))
+    mb = bbox(model); mh = mb[3] - mb[1]
+    ref_h = int(size[1] * 0.86)
+    unit = ref_h / mh                                # model-sheet px -> canvas px
+    mpal = _palette(model)
+    rep, regen, prev_sil = [], [], None
+    for f in doc['frames']:
+        p = os.path.join(shot, f['file'])
+        if not os.path.exists(p):
+            regen.append({'i': f['i'], 'why': 'missing'}); continue
+        im = key_green(Image.open(p))
+        b = bbox(im)
+        if b is None:
+            regen.append({'i': f['i'], 'why': 'empty after key'}); continue
+        h = b[3] - b[1]
+        free = any(k in f['label'] for k in keep_height)
+        target = h * unit if free else ref_h
+        cl, s = register(im, target, size)
+        sim = 1.0 - float(cv2.compareHist(mpal, _palette(cl), cv2.HISTCMP_BHATTACHARYYA))
+        why = []
+        if sim < pal_min:
+            why.append(f'colours drift ({sim:.2f} < {pal_min})')
+        if not free and abs(h * unit / ref_h - 1) > scale_tol:
+            why.append(f'size drift {h * unit / ref_h:.2f}x')
+        sil = (np.asarray(cl)[..., 3] > 128)
+        if prev_sil is not None:
+            iou = (sil & prev_sil).sum() / max(1, (sil | prev_sil).sum())
+            if iou < 0.35:
+                why.append(f'silhouette jump (IoU {iou:.2f}); add a breakdown or regenerate')
+        prev_sil = sil
+        out = os.path.join(shot, 'clean', os.path.basename(f['file']))
+        cl.save(out)
+        rep.append({'i': f['i'], 'label': f['label'], 'palette': round(sim, 3), 'scale': round(s, 3), 'ok': not why, 'why': why})
+        if why:
+            regen.append({'i': f['i'], 'why': '; '.join(why)})
+    if rep:                                          # outfit drift: a frame far below the shot's typical match
+        med = float(np.median([r['palette'] for r in rep]))
+        for r in rep:
+            if r['palette'] < med - pal_drop:
+                w = f"colours drift vs other frames ({r['palette']:.2f} < median {med:.2f} - {pal_drop})"
+                r['why'].append(w); r['ok'] = False
+                regen.append({'i': r['i'], 'why': w})
+    n_ok = sum(r['ok'] for r in rep)
+    res = {'drawings': len(doc['frames']), 'ok': n_ok, 'regen': regen,
+           'pass': not regen and len(doc['frames']) >= 8 or (not regen and doc.get('loop') and len(doc['frames']) >= 6),
+           'frames': rep}
+    json.dump(res, open(os.path.join(shot, 'check.json'), 'w'), indent=1)
+    return res
+
+
+# ---------- playback ----------
+
+class Flipbook:
+    """Plays a checked shot from its timing chart. at(t) -> PIL RGBA (registered canvas)."""
+
+    def __init__(self, shot, loop=None, speed=1.0, tween_missing=False):
+        self.shot = shot
+        self.doc = json.load(open(os.path.join(shot, 'flipbook.json')))
+        self.loop = self.doc.get('loop') if loop is None else loop
+        self.speed = speed
+        self.frames = [f for f in self.doc['frames']]
+        self.ims = [Image.open(os.path.join(shot, 'clean', os.path.basename(f['file']))).convert('RGBA') for f in self.frames]
+        self.starts, acc = [], 0
+        for f in self.frames:
+            self.starts.append(acc); acc += f['hold']
+        self.total = acc  # in 24 fps frames
+        self.tween_missing = tween_missing
+
+    @property
+    def duration(self):
+        return self.total / FPS / self.speed
+
+    def index(self, t):
+        k = int(t * FPS * self.speed)
+        k = k % self.total if self.loop else min(k, self.total - 1)
+        i = max(j for j, s in enumerate(self.starts) if s <= k)
+        return i
+
+    def at(self, t):
+        return self.ims[self.index(t)]
+
+    def drawing_id(self, t):
+        return f"fb:{os.path.basename(self.shot)}:{self.frames[self.index(t)]['label']}"
+
+
+def preview(shot, out, bg=None, size=(1920, 1080), seconds=None):
+    fb = Flipbook(shot)
+    W, H = size
+    back = Image.open(bg).convert('RGBA').resize(size) if bg else Image.new('RGBA', size, (235, 240, 245, 255))
+    dur = seconds or fb.duration
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
+                          '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', out], stdin=subprocess.PIPE)
+    for k in range(int(dur * FPS)):
+        fr = back.copy(); ch = fb.at(k / FPS)
+        s = H * 0.82 / ch.height
+        ch = ch.resize((int(ch.width * s), int(ch.height * s)), Image.LANCZOS)
+        fr.alpha_composite(ch, ((W - ch.width) // 2, H - ch.height - 40))
+        p.stdin.write(fr.convert('RGB').tobytes())
+    p.stdin.close(); p.wait()
+    return out
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    a = sp.add_parser('plan'); a.add_argument('--char', required=True); a.add_argument('--action', choices=sorted(ACTIONS), required=True); a.add_argument('--out', required=True)
+    c = sp.add_parser('check'); c.add_argument('shot')
+    v = sp.add_parser('preview'); v.add_argument('shot'); v.add_argument('out'); v.add_argument('--bg')
+    g = ap.parse_args()
+    if g.cmd == 'plan':
+        d = plan(g.char, g.action, g.out)
+        print(f"{len(d['frames'])} drawings planned -> {g.out}/flipbook.json; generate model.png first, then each raw/ frame as an EDIT of model.png + previous frame")
+    elif g.cmd == 'check':
+        r = check(g.shot)
+        for x in r['regen']:
+            print(f"REGEN frame {x['i']}: {x['why']}")
+        print('FLIPBOOK CHECK ' + ('PASS' if r['pass'] else 'FAIL') + f" ({r['ok']}/{r['drawings']} drawings ok)")
+        sys.exit(0 if r['pass'] else 1)
+    else:
+        print(preview(g.shot, g.out, g.bg))

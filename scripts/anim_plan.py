@@ -10,6 +10,7 @@ FAILS when:
     cut-out + a path; cutout rig >= 4 parts with pivots and >= 1 pose besides rest, or a mouth swap set)
   - a shot is one picture with only a camera move (method 'still' / 'kenburns', or 1 drawing and no rig/objects)
   - shots leave gaps or overlap on the timeline, or title cards are more than 6 % of the runtime
+  - a frame_by_frame shot with "flipbook": <dir> whose flipbook.py check did not PASS
   - character shots ('cutout', 'posepack', 'frame_by_frame') list no acting beats
 """
 import json, os, sys
@@ -37,6 +38,12 @@ def check(path):
         if m not in METHODS:
             E.append(f'{sid}: unknown method "{m}" (one of {", ".join(METHODS)})'); continue
         dr = s.get('drawings', [])
+        if m == 'frame_by_frame' and s.get('flipbook'):          # motion2d/flipbook.py shot dir
+            fd = os.path.join(base, s['flipbook']); fj = os.path.join(fd, 'flipbook.json'); cj = os.path.join(fd, 'check.json')
+            if not os.path.exists(fj): E.append(f'{sid}: flipbook {s["flipbook"]} has no flipbook.json (flipbook.py plan)'); continue
+            F = json.load(open(fj)); dr = [os.path.join(s['flipbook'], 'clean', os.path.basename(f['file'])) for f in F['frames']]
+            if not os.path.exists(cj) or not json.load(open(cj)).get('pass'):
+                E.append(f'{sid}: flipbook check not PASS (run flipbook.py check {s["flipbook"]}, regenerate flagged drawings)')
         miss = [d for d in dr if not os.path.exists(os.path.join(base, d))]
         if miss: E.append(f'{sid}: missing drawings {miss[:4]}')
         if len(dr) < METHODS[m]: E.append(f'{sid}: {m} needs >= {METHODS[m]} drawings, has {len(dr)}')
