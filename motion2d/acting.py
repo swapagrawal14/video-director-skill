@@ -147,6 +147,36 @@ class Face:
         return v
 
 
+
+# Cartesia phoneme -> viseme (IPA). Consonants not listed borrow the next vowel's shape (coarticulation).
+PHONEME_VIS = {'a': 'a', 'ɑː': 'a', 'ʌ': 'a', 'ɐ': 'a', 'aɪ': 'a', 'aɪə': 'a', 'ɒ': 'o', 'ɔː': 'o', 'əʊ': 'o', 'uː': 'o', 'ɔɪ': 'o', 'w': 'o',
+               'ɪ': 'e', 'iː': 'e', 'i': 'e', 'eɪ': 'e', 'ɛ': 'e', 'eə': 'e', 'ə': 'e', 'əl': 'e', 'ɜː': 'e', 'j': 'e', 's': 'e', 'z': 'e',
+               'tʃ': 'e', 'dʒ': 'e', 'ʃ': 'e', 'ʒ': 'e', 'm': 'm', 'b': 'm', 'p': 'm', 'f': 'f', 'v': 'f'}
+
+
+class PhonemeFace(Face):
+    """Face whose mouth follows real phoneme timings (Cartesia `add_phoneme_timestamps`), not word guesses.
+    phon: [{"p": "ə", "start": 0.41, "end": 0.47}, ...] on the video timeline. Mouth held >= 3 frames at 24 fps.
+    Used in the ZMC fractures video (Dec 2026)."""
+
+    def __init__(self, mouths, phon, eyes_closed=None, vis_map=None, **kw):
+        super().__init__(mouths, eyes_closed=eyes_closed, **kw)
+        self.ph = sorted(phon, key=lambda p: p['start']); self.st = np.array([p['start'] for p in self.ph])
+        self.vis = vis_map or PHONEME_VIS
+
+    def viseme(self, t):
+        tq = int(t * 8) / 8
+        i = int(np.searchsorted(self.st, tq + 0.0625, 'right')) - 1
+        if i < 0: return 'rest'
+        p = self.ph[i]
+        if tq + 0.0625 > p['end'] + 0.08: return 'rest'
+        v = self.vis.get(p['p'])
+        if v is None:
+            for q in self.ph[i + 1:i + 3]:
+                if q['start'] - p['end'] < 0.05 and self.vis.get(q['p']) in ('a', 'e', 'o'): v = self.vis[q['p']]; break
+            v = v or 'e'
+        return v
+
 # ---------------------------------------------------------------- stop-motion finish
 def jitter(step, amp=1.2, seed=11):
     r = np.random.default_rng(seed * 100003 + step)
