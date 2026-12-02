@@ -107,10 +107,11 @@ def plan(char, action, out, custom=None):
 # ---------- cleaning / registration ----------
 
 def key_green(im, lo=40, soft=60):
-    a = np.asarray(im.convert('RGB')).astype(np.int16)
+    src = np.asarray(im.convert('RGBA')).astype(np.int32)   # int32: (d - lo) * 255 overflows int16
+    a = src[..., :3]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     d = g - np.maximum(r, b)                       # greenness
-    alpha = np.clip(255 - (d - lo) * 255 / soft, 0, 255).astype(np.uint8)
+    alpha = (np.clip(255 - (d - lo) * 255 / soft, 0, 255) * src[..., 3] / 255).astype(np.uint8)  # keep existing alpha
     rgb = a.copy(); spill = d > 0
     rgb[..., 1][spill] = np.maximum(r, b)[spill]   # despill
     out = np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), alpha])

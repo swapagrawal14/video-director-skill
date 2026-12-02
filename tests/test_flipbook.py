@@ -57,3 +57,11 @@ def test_anim_plan_reads_flipbook(tmp_path):
     assert any('check not PASS' in e for e in anim_plan.check(str(tmp_path)))
     fbm.check(shot)
     assert anim_plan.check(str(tmp_path)) == []
+
+
+def test_key_green_real_values():
+    im = Image.new('RGBA', (40, 40), (13, 240, 6, 255)); im.paste((200, 30, 30, 255), (10, 10, 30, 30))
+    k = np.asarray(fbm.key_green(im))
+    assert k[2, 2, 3] == 0 and k[20, 20, 3] == 255
+    t = Image.new('RGBA', (20, 20), (0, 0, 0, 0))                   # already-transparent input stays transparent
+    assert np.asarray(fbm.key_green(t))[..., 3].max() == 0
