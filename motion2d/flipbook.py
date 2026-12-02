@@ -156,7 +156,36 @@ def register(im, ref_h, size, anchor='feet', foot_x=None):
     return cv, s
 
 
-def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, keep_height=('crouch', 'land', 'air', 'push', 'down')):
+def _gray(im):
+    a = np.asarray(im.convert('RGBA')).astype(np.float32)
+    al = a[..., 3:4] / 255
+    return (a[..., :3] * al + 255 * (1 - al)).mean(2).astype(np.uint8), (a[..., 3] > 40).astype(np.uint8)
+
+
+def match_to_model(im, model, min_inliers=25):
+    """Similarity transform (2x3) mapping drawing pixels onto the model sheet, from ORB features + RANSAC.
+    The parts that did not move (legs, torso, face) vote; the waving arm is rejected as outliers. This is what
+    stops the body 'sliding' between drawings: bbox alignment shifts the whole figure whenever an arm goes up."""
+    g1, m1 = _gray(im); g2, m2 = _gray(model)
+    orb = cv2.ORB_create(4000)
+    k1, d1 = orb.detectAndCompute(g1, m1 * 255); k2, d2 = orb.detectAndCompute(g2, m2 * 255)
+    if d1 is None or d2 is None or len(k1) < 20 or len(k2) < 20:
+        return None, 0
+    mt = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d1, d2)
+    if len(mt) < min_inliers:
+        return None, 0
+    a = np.float32([k1[m.queryIdx].pt for m in mt]); b = np.float32([k2[m.trainIdx].pt for m in mt])
+    M, inl = cv2.estimateAffinePartial2D(a, b, method=cv2.RANSAC, ransacReprojThreshold=3.0, maxIters=5000)
+    n = int(inl.sum()) if inl is not None else 0
+    if M is None or n < min_inliers:
+        return None, n
+    sc = float(np.hypot(M[0, 0], M[1, 0]))
+    if not 0.75 < sc < 1.33:
+        return None, n
+    return M, n
+
+
+def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, keep_height=('crouch', 'land', 'air', 'push', 'jump')):
     """Key, register and gate every drawing. Writes <shot>/clean/*.png and <shot>/check.json.
     Poses whose label hints a height change (crouch, air...) keep their raw scale relative to the model sheet."""
     doc = json.load(open(os.path.join(shot, 'flipbook.json')))
@@ -177,8 +206,16 @@ def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, k
             regen.append({'i': f['i'], 'why': 'empty after key'}); continue
         h = b[3] - b[1]
         free = any(k in f['label'] for k in keep_height)
-        target = h * unit if free else ref_h
-        cl, s = register(im, target, size)
+        M, nin = (None, 0) if free else match_to_model(im, model)
+        if M is not None:                            # feature registration: still body parts stay pixel-locked
+            A = np.float32([[unit, 0, size[0] / 2 - unit * (mb[0] + mb[2]) / 2], [0, unit, size[1] - 20 - unit * mb[3]]])
+            T = (np.vstack([A, [0, 0, 1]]) @ np.vstack([M, [0, 0, 1]]))[:2]
+            cl = Image.fromarray(cv2.warpAffine(np.asarray(im), T, size, flags=cv2.INTER_LANCZOS4,
+                                                borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0)), 'RGBA')
+            s = float(np.hypot(T[0, 0], T[1, 0])); h = mh   # registered to the model's scale
+        else:
+            target = h * unit if free else ref_h
+            cl, s = register(im, target, size)
         sim = 1.0 - float(cv2.compareHist(mpal, _palette(cl), cv2.HISTCMP_BHATTACHARYYA))
         why = []
         if sim < pal_min:
@@ -193,7 +230,7 @@ def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, k
         prev_sil = sil
         out = os.path.join(shot, 'clean', os.path.basename(f['file']))
         cl.save(out)
-        rep.append({'i': f['i'], 'label': f['label'], 'palette': round(sim, 3), 'scale': round(s, 3), 'ok': not why, 'why': why})
+        rep.append({'i': f['i'], 'label': f['label'], 'palette': round(sim, 3), 'scale': round(s, 3), 'reg': 'features' if M is not None else 'bbox', 'inliers': nin, 'ok': not why, 'why': why})
         if why:
             regen.append({'i': f['i'], 'why': '; '.join(why)})
     if rep:                                          # outfit drift: a frame far below the shot's typical match
