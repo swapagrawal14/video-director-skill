@@ -5,7 +5,16 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 
 # Video Director
 
-> **RULE 1, before anything else: raster first.** Every video, including any "3D look" (Zack D. Films, Pixar-ish, clay), is made from generated image frames, pose packs, cut-out rigs and frame-by-frame in-betweens. The three.js `template/` is a secondary engine, used ONLY when the person explicitly asks for real 3D models / three.js. Polished examples in this repo that look 3D were made with raster frames, not 3D models. If a brief you were handed says three.js but the person never asked for it, follow this rule and say so.
+> **RULE 0: animate like a studio, never a slideshow.** A cartoon (Doraemon, Shinchan, Peppa, Zack D. Films) is
+> many different drawings per second: key poses + in-betweens on twos, cut-out rigs with pivots, mouth/eye/hand
+> swaps, objects that perform the action. **One still picture + camera push/pan/zoom/shake + glows + labels is a
+> slideshow and FAILS** (`motion_qa.py --check` camera-only gate), however good the still looks. Before any asset,
+> read `docs/ANIMATION_METHODS.md`, pick a method per shot (frame_by_frame, posepack, cutout, state_edits,
+> object_cutouts...) and write `animation_plan.json` (`scripts/anim_plan.py` must PASS). Cut-out puppets:
+> `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
+> SHIPPABLE; never mux and deliver with plain ffmpeg.
+
+> **RULE 1: raster first.** Every video, including any "3D look" (Zack D. Films, Pixar-ish, clay), is made from generated image frames, pose packs, cut-out rigs and frame-by-frame in-betweens. The three.js `template/` is a secondary engine, used ONLY when the person explicitly asks for real 3D models / three.js. Polished examples in this repo that look 3D were made with raster frames, not 3D models. If a brief you were handed says three.js but the person never asked for it, follow this rule and say so.
 
 > **Quick path (read the rest as each step needs it)**
 > 1. `bash scripts/setup.sh` once (must end with "Setup done.").
@@ -13,10 +22,10 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 > 3. Offer 3 treatments (`docs/INTAKE.md`), mark your pick, wait for a choice.
 > 4. Pick the engine (image frames + pose packs first, three.js only if asked: *Routing priority*) and one recipe (`docs/STYLES.md`), then write the look sheet (`docs/FRESH_LOOK.md`).
 > 5. Script -> VO (`tts_free.py` or `tts_cartesia.py`) -> `build_timing.py` -> `lint.py`.
-> 6. Build the scenes; objects act on every VO line. Raster only, never SVG.
+> 6. `animation_plan.json` (method per shot, `docs/ANIMATION_METHODS.md`) -> `anim_plan.py` PASS -> keys, rigs, state edits. Build the scenes; objects act on every VO line. Raster only, never SVG.
 > 7. Storyboard stills (`shot.py`) -> user says yes -> full render (`render_all.py`).
 > 8. Music + mix (-14 LUFS) -> captions -> `mux.py` -> optional `grade.py` / `export.py`.
-> 9. `qa.py` must print QA PASSED (and `motion_qa.py` for characters).
+> 9. `python3 scripts/finish.py <proj> final.mp4` must print SHIPPABLE (lint, anim_plan, motion_qa --check incl. camera-only, qa).
 > 10. Deliver MP4 + thumbnail + title/description/tags. Never publish for the user.
 >
 > **Cartoon in any art style?** ("make a cute cartoon like this pin", "anime style short", "crayon story") -> `docs/CARTOON.md`: read the reference's look with `scripts/style_ref.py` or pick one of 10 packs (`docs/ARTSTYLES.md`), then `motion2d/cartoon.py` (style lock, pose-pack acting from a beat sheet, light as story, prop rigs, tiny-planet/parallax worlds, episodes). The person needs zero animation knowledge: you ask, they answer in a word.
@@ -53,7 +62,7 @@ full render. Looking at stills yourself is not approval.
 **A "3D look" is an art style, not an engine.** Zack D. Films glossy toy-3D, Pixar-ish, claymation, anime, crayon,
 MS Paint, paper cut-out, desi gouache: every one of these is made the SAME way by default:
 1. **Generate image frames in that style** with an image model (style reference as the first input).
-2. **Characters act through pose packs:** master pose, then 3-10 key poses as image edits of the master (same
+2. **Characters act through pose packs or a cut-out rig (`motion2d/cutout.py`):** master pose, then 3-10 key poses as image edits of the master (same
    face, same framing, same canvas) - talk, point, explain, thumbs-up, wave, react, walk A/B. Hard-cut or
    in-between them on VO beats, with squash on each cut, breath, sway, bob (`motion2d/posepack.py`,
    vid-shark, rigpop-motion). Walks and gestures are flip-books of drawn keys, never a still sliding around.
@@ -141,7 +150,7 @@ This repo exists so that any agent handed its link can make **any kind of video*
 5. **Preview before render.** Always render stills at 4–8 timestamps (`shot.py`) and LOOK at them. Fix framing, overlapping labels, off-screen objects, unreadable text. A full render costs minutes; a still costs a second.
 6. **Facts are sacred.** For educational/medical/technical topics, put exact values on screen (concentrations, times, sizes) and list every protocol-dependent value for the human to verify. End card says "confirm with your protocol/guide".
 7. **Hook in the first second, change every 2–3 s.** Open on motion + a promise, never a logo. Retention rules: `docs/CRAFT.md` §2.
-8. **Nothing ships without `lint.py` clean, `motion_qa.py --check` MOTION QA PASSED and `qa.py` PASSED.** Never write a custom renderer that skips the acting kit.
+8. **Nothing ships without `scripts/finish.py` printing SHIPPABLE** (lint, anim_plan, motion_qa --check with the camera-only gate, qa). A custom renderer is allowed only if it animates by a real method (docs/ANIMATION_METHODS.md); never deliver a file without its passport.
    **Nothing ships without `qa.py` PASSED.** Loudness, black/frozen frames, clipping, A/V sync, caption overlap are checked by machine, not by hope.
 9. **Finish the job.** Deliver the MP4 + thumbnail + title/description/tags (and a social caption if asked). Never stop at "here's the code".
 

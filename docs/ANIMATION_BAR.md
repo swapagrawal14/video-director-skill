@@ -52,8 +52,10 @@ On twos, +-1 px plate jitter and tiny rotation per drawing, light flicker, grain
 - Render writes `motion.json` through `acting.MotionLog`.
 - `python3 scripts/motion_qa.py out.mp4 --check --chars`: FAILS frozen picture > 1.5 s, drawing held > 1.5 s,
   slides, talking without lip-sync, missing motion.json.
+- `motion_qa.py --check` also runs the **camera-only gate** (`scripts/camera_only.py`): > 10 % of the runtime that is one
+  still moved by the camera FAILS. `scripts/anim_plan.py` FAILS a plan with a one-picture shot. See `docs/ANIMATION_METHODS.md`.
 - Then look at strips (`motion_qa.py out.mp4 --at ...`) yourself. Then `qa.py` must print QA PASSED.
 
 ## 7. Order of work (do not skip)
-treatment -> look sheet -> action sheet -> master + gesture keys + step cycles + mouths -> storyboard stills
--> creator's yes -> render -> lint / motion_qa --check / strips / qa.py -> deliver.
+treatment -> look sheet -> action sheet -> animation_plan.json (anim_plan.py) -> master + gesture keys + step cycles + mouths -> storyboard stills
+-> creator's yes -> render -> strips -> `scripts/finish.py` SHIPPABLE -> deliver.
