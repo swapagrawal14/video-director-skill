@@ -49,6 +49,14 @@ Works with **Claude Code · Codex · Cursor · Gemini CLI · Hark** — or any a
 </table>
 
 <p align="center">
+<img src="docs/img/zmc-fractures.gif" alt="ZMC fractures explainer" width="240"><br>
+<b>ZMC fractures &amp; management</b> — Zack D medical explainer (9:16, 90 s, Hinglish)<br>
+<i>Cricket ball to the cheek, the zygoma breaks at 4 joints, real Waters/SMV/CT films, Gillies lift and 3-point plating. The host acts on her own words and her lips follow the real phonemes.</i><br>
+<a href="examples/zmc-fractures-zackd/">Source + full process</a> · <a href="examples/zmc-fractures-zackd/ZMC_Fractures_preview.mp4">Watch (MP4)</a><br>
+<sub>Made by Dr. Swapnil Agrawal</sub>
+</p>
+
+<p align="center">
 <img src="docs/img/swap-creations-intro.gif" alt="Swap Creations logo intro" width="240"><br>
 <b>Swap Creations</b> — logo intro (9:16, 15 s)<br>
 <i>Give any logo: the tool breaks it into parts (shape, colours, letters, sparkles) and animates the intro.</i><br>

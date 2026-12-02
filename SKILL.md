@@ -99,7 +99,7 @@ Worked example: `examples/limb-salvage-zackd/` (9:16 Hinglish patient-education 
 > **Animation bar: read `docs/ANIMATION_BAR.md` before any character or object animation.** A gesture is 3-5
 > drawn keys (anticipation, action, overshoot, settle) on twos via `motion2d/acting.py` `Gesture`, never one still;
 > moving = `StepCycle` (no sliding); talking = lip-sync + blink (`Face`); objects perform each VO verb, pills are
-> Best lip-sync: ask Cartesia for `add_phoneme_timestamps` and drive the mouth with `acting.PhonemeFace(mouths, phon)` (real phoneme timings, consonants borrow the next vowel). Used in the ZMC fractures video.
+> Best lip-sync: ask Cartesia for `add_phoneme_timestamps` and drive the mouth with `acting.PhonemeFace(mouths, phon)` (real phoneme timings, consonants borrow the next vowel). Used in the ZMC fractures video. **Worked example to copy for any medical/dental explainer: [`examples/zmc-fractures-zackd/`](examples/zmc-fractures-zackd/README.md)** (pose packs + mid keys, word-triggered gestures, real CC films via ref_fetch/restyle/check, one injured side, gates).
 > support; stop-motion finish (`StopMo`) for toy-3D/clay/Zack D. No image-to-video models: more drawings and
 > `inbetween.py` only. `lint.py` fails kit bypass and VO lines with no `action`; `motion_qa.py --check --chars`
 > fails holds > 1.5 s, slides, frozen picture and talking without lip-sync. Bar = vid-shark samples.

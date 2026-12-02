@@ -1,0 +1,72 @@
+{
+ "aspect": "9:16",
+ "fps": 24,
+ "burn_captions": true,
+ "look": {
+  "set": "Zack D Films glossy 3D-CGI close-ups on a cyan studio gradient, cut against glowing x-ray navy cutaways of the real skull",
+  "palette": [
+   "#0B1E3A",
+   "#6FD3FF",
+   "#F4EBDD",
+   "#FF3B3B",
+   "#FFC23D"
+  ],
+  "character": "glossy CGI young cricketer (patient, reaction keys) + glossy CGI female maxillofacial surgeon host (pose pack, speech-driven gestures, phoneme lip-sync, blinks, loudness head bob)",
+  "type": "Fredoka (captions), Baloo 2 (titles/labels)",
+  "captions": "burned heavy-outline caps, white with cyan accent, low on frame",
+  "camera": "slow push-ins, slow-mo impact with shake + zoom punch, x-ray scan-bar transitions, stop-motion jitter on twos",
+  "signature": "real skull turns to glowing x-ray and the real zygoma fragment breaks free and rotates inward",
+  "refs": "docs/REFERENCES.md: real BodyParts3D skull + isolated zygoma, real Waters / SMV / coronal CT films (ref_restyle film, ref_check passed), miniplate cut from a real osteosynthesis photo (ref_check passed)",
+  "title_motion": "slam-squash",
+  "captions_preset": "outline-bold",
+  "captions_position": "bottom",
+  "step_style": "none"
+ },
+ "scenes": [
+  {
+   "vo": "Ye hota hai jab cricket ball seedha gaal pe lagti hai. Cheek ki haddi apni jagah se khisak jaati hai.",
+   "action": "slow-mo cricket ball flies in and slams the patient's LEFT cheek: skin ripples, shockwave rings, flash, face goes alarm -> impact -> wince; x-ray scan bar sweeps down",
+   "chapter": "Hook"
+  },
+  {
+   "vo": "Andar dekho. Zygoma chaar jagah se juda hai: frontozygomatic suture, infraorbital rim, zygomaticomaxillary buttress, aur zygomatic arch. Chot se chaaron jodd toot jaate hain, aur haddi andar dhans jaati hai. Ye hai ZMC, ya tetrapod fracture.",
+   "action": "glowing x-ray skull (real BodyParts3D skull); camera pushes to the LEFT zygoma; the 4 articulations light up one by one on their words, cracks race along each, then the real zygoma fragment rotates and sinks inward; ZMC title slams",
+   "chapter": "ZMC anatomy"
+  },
+  {
+   "vo": "Signs kaise pehchanein? Gaal chapta, par sujan ise chhupa deti hai. Aankh ke chaaron taraf neela nishaan, aankh mein laal khoon, aur rim pe step.",
+   "action": "swollen patient: cheek contour line flattens while swelling contour bulges over it; rings pulse on the periorbital bruise and the eye bleed; a step glows on the infraorbital rim",
+   "host": true
+  },
+  {
+   "vo": "Infraorbital nerve dabne se gaal, upar ka honth aur naak ki side sunn. Arch coronoid ko roke, toh mooh nahi khulta. Orbital floor toota, toh double vision ya aankh andar dhans sakti hai.",
+   "action": "infraorbital nerve branches glow and spread numbness to cheek, upper lip and side of nose; lateral x-ray skull: arch dips onto the coronoid (red pulse); patient strains, mouth opens one finger only; eye view doubles (diplopia) and the eye sinks",
+   "host": true,
+   "chapter": "Signs"
+  },
+  {
+   "vo": "Imaging mein Waters view, arch ke liye submentovertex, yaani jug handle view. Aur gold standard, CT scan.",
+   "action": "real Waters film slides onto a lightbox, real SMV film with the jug-handle arch arrow, real coronal CT drops in with a gold-standard badge",
+   "host": true
+  },
+  {
+   "vo": "Treatment kya hai? Undisplaced ho, toh conservative: soft diet, gaal pe pressure nahi, aur review. Sirf arch dabi ho, toh Gillies temporal approach se arch ko bahar utha dete hain.",
+   "action": "soft-diet bowl drops in, 'no pressure' ring locks on the cheek, review calendar flips; frontal x-ray: arch sinks, Gillies path draws from the temple under the arch and pops it back out",
+   "host": true,
+   "chapter": "Imaging"
+  },
+  {
+   "vo": "Displaced ZMC mein open reduction, aur miniplates se three point fixation: frontozygomatic suture, infraorbital rim, aur intraoral approach se buttress. Zaroorat ho toh orbital floor repair. Fixation sujan utarne par, lagbhag ek se do hafte mein.",
+   "action": "ORIF: displaced zygoma rotates back into place with a click, three real-derived miniplates fly in and screw down at FZ suture, infraorbital rim and ZM buttress (intraoral arrow), orbital floor patch slides in, 1-2 week calendar ticks",
+   "host": true,
+   "chapter": "Treatment"
+  },
+  {
+   "vo": "Toh yaad rakho: chaar jodd, signs, CT, aur sahi waqt pe fix. Badhiya!",
+   "action": "recap chips pop on each keyword over the fixed skull; host thumbs-up; end card",
+   "host": true,
+   "chapter": "Recap",
+   "credit": "Made by Dr. Swapnil Agrawal"
+  }
+ ]
+}

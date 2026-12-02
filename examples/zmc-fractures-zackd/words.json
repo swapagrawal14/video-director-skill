@@ -1,0 +1,1052 @@
+[
+{
+"word": "Ye",
+"start": 0.286,
+"end": 0.429
+},
+{
+"word": "hota",
+"start": 0.43,
+"end": 0.714
+},
+{
+"word": "hai",
+"start": 0.763,
+"end": 0.857
+},
+{
+"word": "jab",
+"start": 0.929,
+"end": 1.071
+},
+{
+"word": "cricket",
+"start": 1.096,
+"end": 1.429
+},
+{
+"word": "ball",
+"start": 1.488,
+"end": 1.714
+},
+{
+"word": "seedha",
+"start": 1.714,
+"end": 2.0
+},
+{
+"word": "gaal",
+"start": 2.0,
+"end": 2.286
+},
+{
+"word": "pe",
+"start": 2.286,
+"end": 2.357
+},
+{
+"word": "lagti",
+"start": 2.38,
+"end": 2.643
+},
+{
+"word": "hai.",
+"start": 2.714,
+"end": 3.0
+},
+{
+"word": "Cheek",
+"start": 3.143,
+"end": 3.5
+},
+{
+"word": "ki",
+"start": 3.5,
+"end": 3.643
+},
+{
+"word": "haddi",
+"start": 3.643,
+"end": 3.929
+},
+{
+"word": "apni",
+"start": 3.929,
+"end": 4.143
+},
+{
+"word": "jagah",
+"start": 4.172,
+"end": 4.429
+},
+{
+"word": "se",
+"start": 4.429,
+"end": 4.5
+},
+{
+"word": "khisak",
+"start": 4.563,
+"end": 4.857
+},
+{
+"word": "jaati",
+"start": 4.857,
+"end": 5.214
+},
+{
+"word": "hai.",
+"start": 5.214,
+"end": 5.429
+},
+{
+"word": "Andar",
+"start": 6.221,
+"end": 6.507
+},
+{
+"word": "dekho.",
+"start": 6.507,
+"end": 7.007
+},
+{
+"word": "Zygoma",
+"start": 7.222,
+"end": 7.721
+},
+{
+"word": "chaar",
+"start": 7.782,
+"end": 8.079
+},
+{
+"word": "jagah",
+"start": 8.079,
+"end": 8.293
+},
+{
+"word": "se",
+"start": 8.293,
+"end": 8.436
+},
+{
+"word": "juda",
+"start": 8.436,
+"end": 8.65
+},
+{
+"word": "hai:",
+"start": 8.665,
+"end": 9.007
+},
+{
+"word": "frontozygomatic",
+"start": 9.278,
+"end": 10.221
+},
+{
+"word": "suture,",
+"start": 10.229,
+"end": 10.793
+},
+{
+"word": "infraorbital",
+"start": 10.933,
+"end": 11.793
+},
+{
+"word": "rim,",
+"start": 11.793,
+"end": 12.221
+},
+{
+"word": "zygomaticomaxillary",
+"start": 12.436,
+"end": 13.579
+},
+{
+"word": "buttress,",
+"start": 13.649,
+"end": 14.15
+},
+{
+"word": "aur",
+"start": 14.435,
+"end": 14.579
+},
+{
+"word": "zygomatic",
+"start": 14.579,
+"end": 15.15
+},
+{
+"word": "arch.",
+"start": 15.221,
+"end": 15.721
+},
+{
+"word": "Chot",
+"start": 15.993,
+"end": 16.364
+},
+{
+"word": "se",
+"start": 16.364,
+"end": 16.507
+},
+{
+"word": "chaaron",
+"start": 16.519,
+"end": 16.936
+},
+{
+"word": "jodd",
+"start": 17.004,
+"end": 17.221
+},
+{
+"word": "toot",
+"start": 17.281,
+"end": 17.436
+},
+{
+"word": "jaate",
+"start": 17.461,
+"end": 17.793
+},
+{
+"word": "hain,",
+"start": 17.793,
+"end": 17.936
+},
+{
+"word": "aur",
+"start": 18.21,
+"end": 18.436
+},
+{
+"word": "haddi",
+"start": 18.444,
+"end": 18.793
+},
+{
+"word": "andar",
+"start": 18.793,
+"end": 19.079
+},
+{
+"word": "dhans",
+"start": 19.079,
+"end": 19.293
+},
+{
+"word": "jaati",
+"start": 19.293,
+"end": 19.65
+},
+{
+"word": "hai.",
+"start": 19.65,
+"end": 19.864
+},
+{
+"word": "Ye",
+"start": 20.12,
+"end": 20.364
+},
+{
+"word": "hai",
+"start": 20.366,
+"end": 20.507
+},
+{
+"word": "ZMC,",
+"start": 20.51,
+"end": 21.364
+},
+{
+"word": "ya",
+"start": 21.579,
+"end": 21.793
+},
+{
+"word": "tetrapod",
+"start": 21.865,
+"end": 22.364
+},
+{
+"word": "fracture.",
+"start": 22.364,
+"end": 22.864
+},
+{
+"word": "Signs",
+"start": 23.657,
+"end": 24.014
+},
+{
+"word": "kaise",
+"start": 24.014,
+"end": 24.229
+},
+{
+"word": "pehchanein?",
+"start": 24.265,
+"end": 24.871
+},
+{
+"word": "Gaal",
+"start": 25.038,
+"end": 25.3
+},
+{
+"word": "chapta,",
+"start": 25.3,
+"end": 25.871
+},
+{
+"word": "par",
+"start": 26.014,
+"end": 26.157
+},
+{
+"word": "sujan",
+"start": 26.158,
+"end": 26.443
+},
+{
+"word": "ise",
+"start": 26.514,
+"end": 26.657
+},
+{
+"word": "chhupa",
+"start": 26.657,
+"end": 26.943
+},
+{
+"word": "deti",
+"start": 26.996,
+"end": 27.3
+},
+{
+"word": "hai.",
+"start": 27.3,
+"end": 27.657
+},
+{
+"word": "Aankh",
+"start": 27.799,
+"end": 28.086
+},
+{
+"word": "ke",
+"start": 28.086,
+"end": 28.157
+},
+{
+"word": "chaaron",
+"start": 28.157,
+"end": 28.514
+},
+{
+"word": "taraf",
+"start": 28.514,
+"end": 28.8
+},
+{
+"word": "neela",
+"start": 28.8,
+"end": 29.014
+},
+{
+"word": "nishaan,",
+"start": 29.072,
+"end": 29.657
+},
+{
+"word": "aankh",
+"start": 29.935,
+"end": 30.229
+},
+{
+"word": "mein",
+"start": 30.229,
+"end": 30.371
+},
+{
+"word": "laal",
+"start": 30.371,
+"end": 30.657
+},
+{
+"word": "khoon,",
+"start": 30.657,
+"end": 31.014
+},
+{
+"word": "aur",
+"start": 31.276,
+"end": 31.443
+},
+{
+"word": "rim",
+"start": 31.493,
+"end": 31.657
+},
+{
+"word": "pe",
+"start": 31.657,
+"end": 31.8
+},
+{
+"word": "step.",
+"start": 31.8,
+"end": 32.3
+},
+{
+"word": "Infraorbital",
+"start": 33.093,
+"end": 33.807
+},
+{
+"word": "nerve",
+"start": 33.807,
+"end": 34.093
+},
+{
+"word": "dabne",
+"start": 34.093,
+"end": 34.379
+},
+{
+"word": "se",
+"start": 34.379,
+"end": 34.521
+},
+{
+"word": "gaal,",
+"start": 34.576,
+"end": 35.093
+},
+{
+"word": "upar",
+"start": 35.169,
+"end": 35.521
+},
+{
+"word": "ka",
+"start": 35.593,
+"end": 35.593
+},
+{
+"word": "honth",
+"start": 35.658,
+"end": 36.021
+},
+{
+"word": "aur",
+"start": 36.09,
+"end": 36.236
+},
+{
+"word": "naak",
+"start": 36.306,
+"end": 36.521
+},
+{
+"word": "ki",
+"start": 36.529,
+"end": 36.664
+},
+{
+"word": "side",
+"start": 36.664,
+"end": 36.95
+},
+{
+"word": "sunn.",
+"start": 37.011,
+"end": 37.45
+},
+{
+"word": "Arch",
+"start": 37.82,
+"end": 38.164
+},
+{
+"word": "coronoid",
+"start": 38.164,
+"end": 38.664
+},
+{
+"word": "ko",
+"start": 38.664,
+"end": 38.736
+},
+{
+"word": "roke,",
+"start": 38.76,
+"end": 39.236
+},
+{
+"word": "toh",
+"start": 39.366,
+"end": 39.45
+},
+{
+"word": "mooh",
+"start": 39.505,
+"end": 39.664
+},
+{
+"word": "nahi",
+"start": 39.664,
+"end": 39.807
+},
+{
+"word": "khulta.",
+"start": 39.871,
+"end": 40.379
+},
+{
+"word": "Orbital",
+"start": 40.593,
+"end": 41.021
+},
+{
+"word": "floor",
+"start": 41.021,
+"end": 41.307
+},
+{
+"word": "toota,",
+"start": 41.307,
+"end": 41.736
+},
+{
+"word": "toh",
+"start": 41.805,
+"end": 41.95
+},
+{
+"word": "double",
+"start": 41.95,
+"end": 42.236
+},
+{
+"word": "vision",
+"start": 42.236,
+"end": 42.593
+},
+{
+"word": "ya",
+"start": 42.594,
+"end": 42.736
+},
+{
+"word": "aankh",
+"start": 42.793,
+"end": 43.093
+},
+{
+"word": "andar",
+"start": 43.093,
+"end": 43.379
+},
+{
+"word": "dhans",
+"start": 43.379,
+"end": 43.521
+},
+{
+"word": "sakti",
+"start": 43.523,
+"end": 43.879
+},
+{
+"word": "hai.",
+"start": 43.918,
+"end": 44.236
+},
+{
+"word": "Imaging",
+"start": 45.029,
+"end": 45.457
+},
+{
+"word": "mein",
+"start": 45.529,
+"end": 45.529
+},
+{
+"word": "Waters",
+"start": 45.555,
+"end": 45.957
+},
+{
+"word": "view,",
+"start": 46.028,
+"end": 46.314
+},
+{
+"word": "arch",
+"start": 46.457,
+"end": 46.743
+},
+{
+"word": "ke",
+"start": 46.744,
+"end": 46.886
+},
+{
+"word": "liye",
+"start": 46.886,
+"end": 47.171
+},
+{
+"word": "submentovertex,",
+"start": 47.243,
+"end": 48.386
+},
+{
+"word": "yaani",
+"start": 48.386,
+"end": 48.743
+},
+{
+"word": "jug",
+"start": 48.803,
+"end": 49.029
+},
+{
+"word": "handle",
+"start": 49.03,
+"end": 49.386
+},
+{
+"word": "view.",
+"start": 49.386,
+"end": 49.743
+},
+{
+"word": "Aur",
+"start": 49.819,
+"end": 50.1
+},
+{
+"word": "gold",
+"start": 50.16,
+"end": 50.386
+},
+{
+"word": "standard,",
+"start": 50.438,
+"end": 50.957
+},
+{
+"word": "CT",
+"start": 51.018,
+"end": 51.386
+},
+{
+"word": "scan.",
+"start": 51.407,
+"end": 51.886
+},
+{
+"word": "Treatment",
+"start": 52.679,
+"end": 53.179
+},
+{
+"word": "kya",
+"start": 53.179,
+"end": 53.321
+},
+{
+"word": "hai?",
+"start": 53.328,
+"end": 53.607
+},
+{
+"word": "Undisplaced",
+"start": 53.851,
+"end": 54.607
+},
+{
+"word": "ho,",
+"start": 54.676,
+"end": 54.893
+},
+{
+"word": "toh",
+"start": 54.893,
+"end": 55.036
+},
+{
+"word": "conservative:",
+"start": 55.036,
+"end": 55.75
+},
+{
+"word": "soft",
+"start": 56.033,
+"end": 56.393
+},
+{
+"word": "diet,",
+"start": 56.393,
+"end": 56.893
+},
+{
+"word": "gaal",
+"start": 56.963,
+"end": 57.25
+},
+{
+"word": "pe",
+"start": 57.25,
+"end": 57.321
+},
+{
+"word": "pressure",
+"start": 57.393,
+"end": 57.75
+},
+{
+"word": "nahi,",
+"start": 57.75,
+"end": 58.107
+},
+{
+"word": "aur",
+"start": 58.111,
+"end": 58.25
+},
+{
+"word": "review.",
+"start": 58.313,
+"end": 58.75
+},
+{
+"word": "Sirf",
+"start": 59.101,
+"end": 59.393
+},
+{
+"word": "arch",
+"start": 59.438,
+"end": 59.821
+},
+{
+"word": "dabi",
+"start": 59.821,
+"end": 60.036
+},
+{
+"word": "ho,",
+"start": 60.107,
+"end": 60.321
+},
+{
+"word": "toh",
+"start": 60.388,
+"end": 60.536
+},
+{
+"word": "Gillies",
+"start": 60.536,
+"end": 60.964
+},
+{
+"word": "temporal",
+"start": 60.964,
+"end": 61.393
+},
+{
+"word": "approach",
+"start": 61.393,
+"end": 61.75
+},
+{
+"word": "se",
+"start": 61.787,
+"end": 61.893
+},
+{
+"word": "arch",
+"start": 61.964,
+"end": 62.25
+},
+{
+"word": "ko",
+"start": 62.315,
+"end": 62.393
+},
+{
+"word": "bahar",
+"start": 62.393,
+"end": 62.607
+},
+{
+"word": "utha",
+"start": 62.678,
+"end": 62.821
+},
+{
+"word": "dete",
+"start": 62.886,
+"end": 63.107
+},
+{
+"word": "hain.",
+"start": 63.107,
+"end": 63.393
+},
+{
+"word": "Displaced",
+"start": 64.186,
+"end": 64.829
+},
+{
+"word": "ZMC",
+"start": 64.829,
+"end": 65.329
+},
+{
+"word": "mein",
+"start": 65.336,
+"end": 65.471
+},
+{
+"word": "open",
+"start": 65.543,
+"end": 65.829
+},
+{
+"word": "reduction,",
+"start": 65.88,
+"end": 66.4
+},
+{
+"word": "aur",
+"start": 66.664,
+"end": 66.971
+},
+{
+"word": "miniplates",
+"start": 66.971,
+"end": 67.543
+},
+{
+"word": "se",
+"start": 67.543,
+"end": 67.686
+},
+{
+"word": "three",
+"start": 67.759,
+"end": 68.043
+},
+{
+"word": "point",
+"start": 68.043,
+"end": 68.257
+},
+{
+"word": "fixation:",
+"start": 68.257,
+"end": 68.971
+},
+{
+"word": "frontozygomatic",
+"start": 69.135,
+"end": 70.043
+},
+{
+"word": "suture,",
+"start": 70.043,
+"end": 70.614
+},
+{
+"word": "infraorbital",
+"start": 70.817,
+"end": 71.614
+},
+{
+"word": "rim,",
+"start": 71.614,
+"end": 71.9
+},
+{
+"word": "aur",
+"start": 72.177,
+"end": 72.4
+},
+{
+"word": "intraoral",
+"start": 72.413,
+"end": 72.971
+},
+{
+"word": "approach",
+"start": 73.04,
+"end": 73.329
+},
+{
+"word": "se",
+"start": 73.4,
+"end": 73.471
+},
+{
+"word": "buttress.",
+"start": 73.472,
+"end": 74.114
+},
+{
+"word": "Zaroorat",
+"start": 74.335,
+"end": 74.829
+},
+{
+"word": "ho",
+"start": 74.831,
+"end": 75.043
+},
+{
+"word": "toh",
+"start": 75.113,
+"end": 75.257
+},
+{
+"word": "orbital",
+"start": 75.257,
+"end": 75.686
+},
+{
+"word": "floor",
+"start": 75.686,
+"end": 75.9
+},
+{
+"word": "repair.",
+"start": 75.969,
+"end": 76.471
+},
+{
+"word": "Fixation",
+"start": 76.752,
+"end": 77.329
+},
+{
+"word": "sujan",
+"start": 77.33,
+"end": 77.686
+},
+{
+"word": "utarne",
+"start": 77.686,
+"end": 78.114
+},
+{
+"word": "par,",
+"start": 78.186,
+"end": 78.4
+},
+{
+"word": "lagbhag",
+"start": 78.614,
+"end": 78.971
+},
+{
+"word": "ek",
+"start": 79.043,
+"end": 79.257
+},
+{
+"word": "se",
+"start": 79.257,
+"end": 79.329
+},
+{
+"word": "do",
+"start": 79.389,
+"end": 79.471
+},
+{
+"word": "hafte",
+"start": 79.537,
+"end": 79.829
+},
+{
+"word": "mein.",
+"start": 79.829,
+"end": 80.114
+},
+{
+"word": "Toh",
+"start": 80.907,
+"end": 81.05
+},
+{
+"word": "yaad",
+"start": 81.113,
+"end": 81.336
+},
+{
+"word": "rakho:",
+"start": 81.383,
+"end": 81.836
+},
+{
+"word": "chaar",
+"start": 81.91,
+"end": 82.336
+},
+{
+"word": "jodd,",
+"start": 82.336,
+"end": 82.764
+},
+{
+"word": "signs,",
+"start": 82.906,
+"end": 83.55
+},
+{
+"word": "CT,",
+"start": 83.614,
+"end": 84.336
+},
+{
+"word": "aur",
+"start": 84.343,
+"end": 84.55
+},
+{
+"word": "sahi",
+"start": 84.559,
+"end": 84.836
+},
+{
+"word": "waqt",
+"start": 84.848,
+"end": 85.121
+},
+{
+"word": "pe",
+"start": 85.121,
+"end": 85.264
+},
+{
+"word": "fix.",
+"start": 85.264,
+"end": 85.836
+},
+{
+"word": "Badhiya!",
+"start": 85.978,
+"end": 86.479
+}
+]

@@ -1,0 +1,99 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: outline-bold,Fredoka,96,&H00DDEBF4,&H00DDEBF4,&H003A1E0B,&H00000000,1,0,0,0,100,100,2,0,1,12,0,2,54,54,560,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.29,0:00:00.93,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}YE HOTA HAI
+Dialogue: 0,0:00:00.93,0:00:01.71,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}JAB CRICKET BALL
+Dialogue: 0,0:00:01.71,0:00:02.38,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SEEDHA GAAL PE
+Dialogue: 0,0:00:02.38,0:00:03.14,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}LAGTI HAI.
+Dialogue: 0,0:00:03.14,0:00:03.93,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CHEEK KI HADDI
+Dialogue: 0,0:00:03.93,0:00:04.56,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}APNI JAGAH SE
+Dialogue: 0,0:00:04.56,0:00:05.58,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}KHISAK JAATI HAI.
+Dialogue: 0,0:00:06.22,0:00:07.16,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ANDAR DEKHO.
+Dialogue: 0,0:00:07.22,0:00:08.29,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ZYGOMA CHAAR JAGAH
+Dialogue: 0,0:00:08.29,0:00:09.16,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SE JUDA HAI:
+Dialogue: 0,0:00:09.28,0:00:10.93,outline-bold,,0,0,0,,{\fscx55\fscy55\t(0,120,\fscx84\fscy84)\t(120,210,\fscx79\fscy79)}FRONTOZYGOMATIC SUTURE,
+Dialogue: 0,0:00:10.93,0:00:12.37,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}INFRAORBITAL RIM,
+Dialogue: 0,0:00:12.44,0:00:14.30,outline-bold,,0,0,0,,{\fscx44\fscy44\t(0,120,\fscx66\fscy66)\t(120,210,\fscx62\fscy62)}ZYGOMATICOMAXILLARY BUTTRESS,
+Dialogue: 0,0:00:14.44,0:00:15.87,outline-bold,,0,0,0,,{\fscx67\fscy67\t(0,120,\fscx101\fscy101)\t(120,210,\fscx95\fscy95)}AUR ZYGOMATIC ARCH.
+Dialogue: 0,0:00:15.99,0:00:17.00,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CHOT SE CHAARON
+Dialogue: 0,0:00:17.00,0:00:17.79,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}JODD TOOT JAATE
+Dialogue: 0,0:00:17.79,0:00:18.09,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}HAIN,
+Dialogue: 0,0:00:18.21,0:00:19.08,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR HADDI ANDAR
+Dialogue: 0,0:00:19.08,0:00:20.01,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DHANS JAATI HAI.
+Dialogue: 0,0:00:20.12,0:00:21.51,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}YE HAI ZMC,
+Dialogue: 0,0:00:21.58,0:00:23.01,outline-bold,,0,0,0,,{\fscx60\fscy60\t(0,120,\fscx92\fscy92)\t(120,210,\fscx86\fscy86)}YA TETRAPOD FRACTURE.
+Dialogue: 0,0:00:23.66,0:00:25.02,outline-bold,,0,0,0,,{\fscx55\fscy55\t(0,120,\fscx84\fscy84)\t(120,210,\fscx79\fscy79)}SIGNS KAISE PEHCHANEIN?
+Dialogue: 0,0:00:25.04,0:00:26.01,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}GAAL CHAPTA,
+Dialogue: 0,0:00:26.01,0:00:26.66,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}PAR SUJAN ISE
+Dialogue: 0,0:00:26.66,0:00:27.80,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CHHUPA DETI HAI.
+Dialogue: 0,0:00:27.80,0:00:28.51,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AANKH KE CHAARON
+Dialogue: 0,0:00:28.51,0:00:29.81,outline-bold,,0,0,0,,{\fscx63\fscy63\t(0,120,\fscx96\fscy96)\t(120,210,\fscx91\fscy91)}TARAF NEELA NISHAAN,
+Dialogue: 0,0:00:29.93,0:00:30.66,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AANKH MEIN LAAL
+Dialogue: 0,0:00:30.66,0:00:31.16,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}KHOON,
+Dialogue: 0,0:00:31.28,0:00:31.80,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR RIM PE
+Dialogue: 0,0:00:31.80,0:00:32.45,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}STEP.
+Dialogue: 0,0:00:33.09,0:00:34.38,outline-bold,,0,0,0,,{\fscx53\fscy53\t(0,120,\fscx80\fscy80)\t(120,210,\fscx75\fscy75)}INFRAORBITAL NERVE DABNE
+Dialogue: 0,0:00:34.38,0:00:35.17,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SE GAAL,
+Dialogue: 0,0:00:35.17,0:00:36.09,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}UPAR KA HONTH
+Dialogue: 0,0:00:36.09,0:00:36.66,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR NAAK KI
+Dialogue: 0,0:00:36.66,0:00:37.60,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SIDE SUNN.
+Dialogue: 0,0:00:37.82,0:00:38.76,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ARCH CORONOID KO
+Dialogue: 0,0:00:38.76,0:00:39.37,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ROKE,
+Dialogue: 0,0:00:39.37,0:00:39.87,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}TOH MOOH NAHI
+Dialogue: 0,0:00:39.87,0:00:40.53,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}KHULTA.
+Dialogue: 0,0:00:40.59,0:00:41.80,outline-bold,,0,0,0,,{\fscx63\fscy63\t(0,120,\fscx96\fscy96)\t(120,210,\fscx91\fscy91)}ORBITAL FLOOR TOOTA,
+Dialogue: 0,0:00:41.80,0:00:42.59,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}TOH DOUBLE VISION
+Dialogue: 0,0:00:42.59,0:00:43.38,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}YA AANKH ANDAR
+Dialogue: 0,0:00:43.38,0:00:44.39,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DHANS SAKTI HAI.
+Dialogue: 0,0:00:45.03,0:00:46.03,outline-bold,,0,0,0,,{\fscx67\fscy67\t(0,120,\fscx101\fscy101)\t(120,210,\fscx95\fscy95)}IMAGING MEIN WATERS
+Dialogue: 0,0:00:46.03,0:00:46.46,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}VIEW,
+Dialogue: 0,0:00:46.46,0:00:47.24,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ARCH KE LIYE
+Dialogue: 0,0:00:47.24,0:00:48.39,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SUBMENTOVERTEX,
+Dialogue: 0,0:00:48.39,0:00:49.39,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}YAANI JUG HANDLE
+Dialogue: 0,0:00:49.39,0:00:49.82,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}VIEW.
+Dialogue: 0,0:00:49.82,0:00:51.02,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR GOLD STANDARD,
+Dialogue: 0,0:00:51.02,0:00:52.04,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CT SCAN.
+Dialogue: 0,0:00:52.68,0:00:53.76,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}TREATMENT KYA HAI?
+Dialogue: 0,0:00:53.85,0:00:54.89,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}UNDISPLACED HO,
+Dialogue: 0,0:00:54.89,0:00:56.39,outline-bold,,0,0,0,,{\fscx58\fscy58\t(0,120,\fscx87\fscy87)\t(120,210,\fscx82\fscy82)}TOH CONSERVATIVE: SOFT
+Dialogue: 0,0:00:56.39,0:00:56.96,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DIET,
+Dialogue: 0,0:00:56.96,0:00:57.75,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}GAAL PE PRESSURE
+Dialogue: 0,0:00:57.75,0:00:58.11,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}NAHI,
+Dialogue: 0,0:00:58.11,0:00:58.90,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR REVIEW.
+Dialogue: 0,0:00:59.10,0:01:00.11,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SIRF ARCH DABI
+Dialogue: 0,0:01:00.11,0:01:00.39,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}HO,
+Dialogue: 0,0:01:00.39,0:01:01.39,outline-bold,,0,0,0,,{\fscx63\fscy63\t(0,120,\fscx96\fscy96)\t(120,210,\fscx91\fscy91)}TOH GILLIES TEMPORAL
+Dialogue: 0,0:01:01.39,0:01:02.31,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}APPROACH SE ARCH
+Dialogue: 0,0:01:02.31,0:01:02.89,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}KO BAHAR UTHA
+Dialogue: 0,0:01:02.89,0:01:03.54,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DETE HAIN.
+Dialogue: 0,0:01:04.19,0:01:05.54,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DISPLACED ZMC MEIN
+Dialogue: 0,0:01:05.54,0:01:06.55,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}OPEN REDUCTION,
+Dialogue: 0,0:01:06.66,0:01:07.76,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR MINIPLATES SE
+Dialogue: 0,0:01:07.76,0:01:09.12,outline-bold,,0,0,0,,{\fscx60\fscy60\t(0,120,\fscx92\fscy92)\t(120,210,\fscx86\fscy86)}THREE POINT FIXATION:
+Dialogue: 0,0:01:09.14,0:01:10.76,outline-bold,,0,0,0,,{\fscx55\fscy55\t(0,120,\fscx84\fscy84)\t(120,210,\fscx79\fscy79)}FRONTOZYGOMATIC SUTURE,
+Dialogue: 0,0:01:10.82,0:01:12.05,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}INFRAORBITAL RIM,
+Dialogue: 0,0:01:12.18,0:01:13.40,outline-bold,,0,0,0,,{\fscx58\fscy58\t(0,120,\fscx87\fscy87)\t(120,210,\fscx82\fscy82)}AUR INTRAORAL APPROACH
+Dialogue: 0,0:01:13.40,0:01:14.26,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SE BUTTRESS.
+Dialogue: 0,0:01:14.33,0:01:15.26,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}ZAROORAT HO TOH
+Dialogue: 0,0:01:15.26,0:01:16.62,outline-bold,,0,0,0,,{\fscx60\fscy60\t(0,120,\fscx92\fscy92)\t(120,210,\fscx86\fscy86)}ORBITAL FLOOR REPAIR.
+Dialogue: 0,0:01:16.75,0:01:18.19,outline-bold,,0,0,0,,{\fscx60\fscy60\t(0,120,\fscx92\fscy92)\t(120,210,\fscx86\fscy86)}FIXATION SUJAN UTARNE
+Dialogue: 0,0:01:18.19,0:01:18.55,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}PAR,
+Dialogue: 0,0:01:18.61,0:01:19.39,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}LAGBHAG EK SE
+Dialogue: 0,0:01:19.39,0:01:20.26,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}DO HAFTE MEIN.
+Dialogue: 0,0:01:20.91,0:01:21.91,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}TOH YAAD RAKHO:
+Dialogue: 0,0:01:21.91,0:01:22.91,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CHAAR JODD,
+Dialogue: 0,0:01:22.91,0:01:23.61,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}SIGNS,
+Dialogue: 0,0:01:23.61,0:01:24.34,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}CT,
+Dialogue: 0,0:01:24.34,0:01:25.12,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}AUR SAHI WAQT
+Dialogue: 0,0:01:25.12,0:01:25.98,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}PE FIX.
+Dialogue: 0,0:01:25.98,0:01:26.63,outline-bold,,0,0,0,,{\fscx70\fscy70\t(0,120,\fscx106\fscy106)\t(120,210,\fscx100\fscy100)}BADHIYA!
