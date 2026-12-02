@@ -212,11 +212,20 @@ def split_parts(image, masks, out_dir, inpaint_px=18):
         part = src.copy(); part[..., 3] = (part[..., 3].astype(np.float32) * (m / 255.0)).astype(np.uint8)
         front = np.zeros((H, W), np.uint8)
         for f in names[i + 1:]: cv2.fillPoly(front, [polys[f]], 255)
-        hole = cv2.bitwise_and(front, m)
-        if hole.any():                                 # fill what front parts hide, so this part is whole
-            rgb = cv2.inpaint(np.ascontiguousarray(part[..., :3]), cv2.dilate(hole, np.ones((3, 3), np.uint8)), inpaint_px, cv2.INPAINT_TELEA)
+        own = ((src[..., 3] > 40) & (m > 0) & (front == 0)).astype(np.uint8) * 255
+        # what this part really covers behind the front parts: its own silhouette, closed over small gaps
+        # (shoulder, neck), NOT the whole front-part area (that would leave a blob where an arm hung)
+        k = max(9, inpaint_px | 1)
+        closed = cv2.morphologyEx(own, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k * 2 + 1, k * 2 + 1)))
+        reach = closed | cv2.dilate(own, np.ones((9, 9), np.uint8))          # + a 4 px overlap under every joint
+        hole = cv2.bitwise_and(cv2.bitwise_and(front, m), reach) & ((src[..., 3] > 40).astype(np.uint8) * 255)
+        part[..., 3] = np.where(front > 0, 0, part[..., 3])
+        if hole.any():                                 # fill what front parts hide, from this part's own colours
+            base = np.ascontiguousarray(part[..., :3]); dark = (base.max(-1) < 70) & (own > 0)
+            fill_mask = cv2.dilate(hole, np.ones((5, 5), np.uint8)) | (dark & (cv2.dilate(hole, np.ones((15, 15), np.uint8)) > 0)).astype(np.uint8) * 255
+            rgb = cv2.inpaint(base, fill_mask, inpaint_px, cv2.INPAINT_NS)
             part[..., :3] = np.where(hole[..., None] > 0, rgb, part[..., :3])
-            part[..., 3] = np.maximum(part[..., 3], np.where(hole > 0, src[..., 3], 0).astype(np.uint8))
+            part[..., 3] = np.where(hole > 0, 255, part[..., 3])
         p = os.path.join(out_dir, f'{n}.png'); Image.fromarray(part, 'RGBA').save(p); paths[n] = p
         cover |= m
     return paths
