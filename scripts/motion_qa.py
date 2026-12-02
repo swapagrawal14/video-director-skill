@@ -19,6 +19,9 @@
   - motion.json: a character travels while showing a non-cycle drawing (slide)
   - motion.json: a character marked talk=True never changes viseme (no lip-sync)
   - motion.json missing while the video has characters (--chars): the render bypassed the acting kit
+  - camera-only (scripts/camera_only.py): more than --max-camera-only of the runtime is ONE still moved by the
+    camera (push/pan/zoom/shake) with glows and labels on top. freezedetect cannot see this; it is still a
+    slideshow. Pass --allow-camera-only "<reason>" only for a screencast/UI scroll or a real live-action plate.
 """
 import argparse, subprocess, os, sys, json
 import numpy as np
@@ -27,6 +30,8 @@ ap = argparse.ArgumentParser(); ap.add_argument('video'); ap.add_argument('--at'
 ap.add_argument('--fps', type=float, default=10); ap.add_argument('--crop', default=''); ap.add_argument('-o', default='qa')
 ap.add_argument('--check', action='store_true'); ap.add_argument('--motion', default='')
 ap.add_argument('--chars', action='store_true', help='video has on-screen characters: motion.json is required')
+ap.add_argument('--max-camera-only', type=float, default=0.10)
+ap.add_argument('--allow-camera-only', default='', help='reason (screencast scroll, live-action plate); skips the camera-only gate')
 ap.add_argument('--max-still', type=float, default=1.5); ap.add_argument('--max-hold', type=float, default=1.5); ap.add_argument('--max-talk-hold', type=float, default=5.0)
 a = ap.parse_args()
 
@@ -97,6 +102,16 @@ E = [f'frozen picture {s:.1f}-{e:.1f}s ({e-s:.1f}s, > {a.max_still}s): something
 mp = a.motion or os.path.join(os.path.dirname(os.path.abspath(a.video)), 'motion.json')
 if os.path.exists(mp): E += check_motion(mp)
 elif a.chars: E.append('motion.json missing: character renders must log through motion2d/acting.MotionLog (kit bypass)')
+if not a.allow_camera_only:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from camera_only import spans as _cam_spans
+    _S, _tot, _ = _cam_spans(a.video)
+    _share = sum(e - s for s, e in _S) / _tot if _tot else 0
+    if _share > a.max_camera_only:
+        E += [f'camera-only {s:.1f}-{e:.1f}s: one still moved by the camera; animate it (pose keys, cut-out rig, object action; docs/ANIMATION_METHODS.md)' for s, e in _S[:12]]
+        E.append(f'camera-only share {_share:.0%} of the runtime (> {a.max_camera_only:.0%}): this is a slideshow with camera moves, not animation')
+else:
+    print('camera-only gate skipped:', a.allow_camera_only)
 for e in E: print('FAIL', e)
 print('MOTION QA PASSED' if not E else f'MOTION QA FAILED ({len(E)})')
 sys.exit(1 if E else 0)
