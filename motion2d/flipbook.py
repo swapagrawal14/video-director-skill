@@ -98,7 +98,7 @@ def plan(char, action, out, custom=None):
                        'file': f'raw/{i:02d}_{lab}.png', 'refs': ['model.png'] + ([frames[-1]['file']] if frames else [])})
         prev = pose
     doc = {'action': action, 'fps': FPS, 'character': char, 'anchor': 'feet',
-           'model_sheet': {'file': 'model.png', 'prompt': f"{STYLE} Character: {char}. Model sheet: front view, neutral standing pose, arms relaxed."},
+           'model_sheet': {'file': 'model.png', 'prompt': f"{STYLE} Character: {char}. Model sheet: " + ('strict SIDE PROFILE facing left, standing, feet together.' if action == 'walk' else 'front view, neutral standing pose, arms relaxed.')},
            'frames': frames, 'loop': action == 'walk'}
     json.dump(doc, open(os.path.join(out, 'flipbook.json'), 'w'), indent=1)
     return doc
@@ -283,6 +283,90 @@ class Flipbook:
         return f"fb:{os.path.basename(self.shot)}:{self.frames[self.index(t)]['label']}"
 
 
+# ---------- walk: stride lock (no ice skating) ----------
+
+def _feet(alpha, foot_frac=0.13):
+    """Shoe blobs in the bottom foot_frac of the figure -> [(x_contact, y_low)]. Thin ground lines are opened away."""
+    m = (alpha > 128).astype(np.uint8)
+    ys = np.nonzero(m.any(1))[0]
+    if len(ys) == 0:
+        return []
+    top, bot = ys.min(), ys.max(); y0 = int(bot - (bot - top) * foot_frac)
+    reg = cv2.morphologyEx(m[y0:bot + 1].copy(), cv2.MORPH_OPEN, np.ones((7, 1), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(reg)
+    out = []
+    for k in range(1, n):
+        if st[k, 4] < 150:
+            continue
+        yy, xx = np.nonzero(lab == k); low = yy.max()
+        out.append((float(xx[yy >= low - 6].mean()), int(y0 + low)))
+    return sorted(out)
+
+
+def stride_chart(shot, facing='left', smooth=0.0):
+    """Measure how far the PLANTED shoe slides back between drawings of an in-place walk and return the body
+    travel per drawing that cancels it, so the planted foot stays put on screen. Writes <shot>/stride.json.
+    Rule: the stance foot only ever moves backward; at a contact drawing the old stance foot is the rear shoe
+    and the new stance foot is the front shoe. smooth blends with an even stride (0 = raw measurement)."""
+    d = json.load(open(os.path.join(shot, 'flipbook.json')))
+    fr = d['frames']
+    F = [_feet(np.asarray(Image.open(os.path.join(shot, 'clean', os.path.basename(f['file']))).convert('RGBA'))[..., 3]) for f in fr]
+    back = 1 if facing == 'left' else -1              # in-place, the planted foot drifts +x when facing left
+    front = min if facing == 'left' else max
+    rear = max if facing == 'left' else min
+    n = len(F); inc, dy, notes = [], [], []
+    xs0 = [x for x, _ in F[0]] or [0.0]
+    stance = front(xs0) if 'contact' in fr[0]['label'] else xs0[0]
+    for i in range(n):
+        j = (i + 1) % n
+        fi = F[i] or [(stance, 0)]; fj = F[j] or fi
+        si = min(fi, key=lambda p: abs(p[0] - stance))
+        if 'contact' in fr[j]['label'] and len(fj) > 1:
+            sj = rear(fj, key=lambda p: p[0])
+        else:
+            moved = [p for p in fj if back * (p[0] - si[0]) >= -4]
+            sj = min(moved or fj, key=lambda p: abs(p[0] - si[0]))
+        inc.append(back * (sj[0] - si[0])); dy.append(sj[1] - si[1])
+        if not F[j] or len(F[j]) == 0:
+            notes.append(f'{fr[j]["label"]}: no shoe found, used previous')
+        stance = front(fj, key=lambda p: p[0])[0] if 'contact' in fr[j]['label'] else sj[0]
+    inc = [max(0.0, v) for v in inc]
+    even = sum(inc) / n
+    inc = [round((1 - smooth) * v + smooth * even, 2) for v in inc]
+    ground = max(y for f in F for _, y in f) if any(F) else 0
+    lift = [round(ground - (max(y for _, y in f) if f else ground), 2) for f in F]   # push drawing down onto the ground
+    out = {'facing': facing, 'travel_per_drawing': inc, 'stride_px': round(sum(inc), 1), 'ground_drop': lift,
+           'canvas': list(Image.open(os.path.join(shot, 'clean', os.path.basename(fr[0]['file']))).size), 'notes': notes}
+    json.dump(out, open(os.path.join(shot, 'stride.json'), 'w'), indent=1)
+    return out
+
+
+class FlipWalk:
+    """Plays a checked walk flipbook and moves the body by the measured stride, drawing by drawing, so the
+    planted shoe never slides. at(t) -> (rgba, dx, dy) in CANVAS px from the start position (scale dx/dy by the
+    same factor you scale the drawing). Distance is whole drawings, so stop on the drawing where you want."""
+
+    def __init__(self, shot, speed=1.0):
+        self.fb = Flipbook(shot, loop=True, speed=speed)
+        p = os.path.join(shot, 'stride.json')
+        self.st = json.load(open(p)) if os.path.exists(p) else stride_chart(shot)
+        self.sgn = -1 if self.st['facing'] == 'left' else 1
+
+    def at(self, t):
+        fb = self.fb; k = int(t * FPS * fb.speed); n = len(fb.frames)
+        cyc, kk = divmod(k, fb.total)
+        i = fb.index(t)
+        x = cyc * sum(self.st['travel_per_drawing']) + sum(self.st['travel_per_drawing'][:i])
+        return fb.ims[i], self.sgn * x, self.st['ground_drop'][i]
+
+    def drawing_id(self, t):
+        return self.fb.drawing_id(t)
+
+    def time_to_cover(self, px_canvas):
+        per_s = self.st['stride_px'] / (self.fb.total / FPS / self.fb.speed)
+        return px_canvas / per_s
+
+
 def preview(shot, out, bg=None, size=(1920, 1080), seconds=None):
     fb = Flipbook(shot)
     W, H = size
@@ -305,6 +389,7 @@ if __name__ == '__main__':
     sp = ap.add_subparsers(dest='cmd', required=True)
     a = sp.add_parser('plan'); a.add_argument('--char', required=True); a.add_argument('--action', choices=sorted(ACTIONS), required=True); a.add_argument('--out', required=True)
     c = sp.add_parser('check'); c.add_argument('shot')
+    w = sp.add_parser('stride'); w.add_argument('shot'); w.add_argument('--facing', default='left', choices=['left', 'right'])
     v = sp.add_parser('preview'); v.add_argument('shot'); v.add_argument('out'); v.add_argument('--bg')
     g = ap.parse_args()
     if g.cmd == 'plan':
@@ -316,5 +401,8 @@ if __name__ == '__main__':
             print(f"REGEN frame {x['i']}: {x['why']}")
         print('FLIPBOOK CHECK ' + ('PASS' if r['pass'] else 'FAIL') + f" ({r['ok']}/{r['drawings']} drawings ok)")
         sys.exit(0 if r['pass'] else 1)
+    elif g.cmd == 'stride':
+        r = stride_chart(g.shot, g.facing)
+        print(f"stride {r['stride_px']} px per cycle, per drawing {r['travel_per_drawing']}" + (f"; notes: {r['notes']}" if r['notes'] else ''))
     else:
         print(preview(g.shot, g.out, g.bg))

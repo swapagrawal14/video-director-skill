@@ -30,3 +30,17 @@ background characters and cheap holds only; a hero character on screen acting is
 
 `inbetween.py` (optical flow) may fill one missing in-between between two close drawings; it never replaces
 breakdowns or keys.
+
+
+## Walks: legs move, feet never slide (`stride`, `FlipWalk`)
+A wave keeps the legs still on purpose. For a walk, draw an IN-PLACE cycle and let the code move the body.
+1. `flipbook.py plan --action walk ...` (the model sheet is a SIDE PROFILE; draw all 8 drawings from it, they can be generated in parallel).
+   Name the near leg and the far leg (slightly darker) in every prompt, or the model swaps them.
+2. `flipbook.py check <shot>` (same drift gate; on the demo it caught a drawing with bright-blue shorts).
+3. `flipbook.py stride <shot> --facing left` measures the planted shoe in every drawing and writes `stride.json`:
+   body travel per drawing = how far that shoe slid back, so on screen it stays put. Rule: the stance foot only moves
+   backward; at a contact drawing the old stance foot is the rear shoe, the new one is the front shoe.
+4. Play it with `FlipWalk(shot, speed=2/3)`: `im, dx, dy = w.at(t)`; scale dx/dy by the same factor as the drawing.
+   `time_to_cover(px)` tells you how long a walk to a mark takes. Never slide a walk drawing with a tween.
+Demo: 8 real image-model drawings, planted shoe held within ~10 canvas px per stance, `motion_qa --check` PASSED.
+Uneven travel between drawings is correct: it follows the drawings, not a constant speed.
