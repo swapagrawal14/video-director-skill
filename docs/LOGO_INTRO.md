@@ -1,7 +1,7 @@
 ---
 name: logo-intro
 description: Give any client logo (PNG), get a polished animated logo intro. The tool breaks the logo into its own parts (base shape, colour fills, letters, sparkles) and builds it on screen piece by piece with pops, bounces, twinkles, line boil, tagline and SFX.
-author: Swapnil Agrawal (BDS intern)
+author: Dr. Swapnil Agrawal
 ---
 
 # Logo intro playbook

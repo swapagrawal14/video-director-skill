@@ -7,4 +7,4 @@ camera push, a cut to a medium on the punchline, and Baloo 2 captions.
 
 Build: `ln -s ../../node_modules node_modules`, run `scripts/render.py examples/painted-duet 0 485 out.mp4 720`,
 then mux `voice.wav` and burn captions from `words.json` (see docs/CHARACTERS.md).
-Credit: Swapnil Agrawal (BDS intern).
+Credit: Dr. Swapnil Agrawal.

@@ -1,7 +1,7 @@
 ---
 name: motion-doodle
 description: Pinterest-style flat 2D motion reels (bouncy logo stings, line-art gag loops, pastel cel slice-of-life loops): flat fills, clean uniform black outlines, bright limited palettes, 9:16 or 1:1, 24 fps crisp with line boil.
-author: Swapnil Agrawal (BDS intern)
+author: Dr. Swapnil Agrawal
 ---
 
 # Motion Doodle playbook
@@ -90,7 +90,7 @@ These are written in parallel; use them by these APIs.
 - [ ] Every landing squashes, every entrance overshoots, nothing pops on the same frame
 - [ ] Text rendered by code, readable on a phone, no text copied from any reference
 - [ ] Loop seam invisible (if a loop); sting ends on a 0.5-1 s hold
-- [ ] Credit "Swapnil Agrawal (BDS intern)"; nothing posted without asking
+- [ ] Credit "Dr. Swapnil Agrawal"; nothing posted without asking
 
 ## Honest limits (tell the person up front)
 - True frame-by-frame hand animation (every frame redrawn) is approximated with key poses + warp + tweening + line boil.

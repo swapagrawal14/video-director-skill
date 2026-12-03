@@ -11,4 +11,4 @@ A complete real production made with this skill. Study it for:
 This file predates `project.json`: its timing (`VO`, `EXTRA` arrays) and subtitles (`SUB`) are inline. To re-render it, put its VO files in `vo/` and use it as `index.html` in a project folder with `fonts/` and `node_modules/`.
 `script.json` holds the 21 Devanagari-Hinglish VO lines given to TTS.
 
-Credit: Swapnil Agrawal (BDS intern). Clinical values are illustrative; confirm with your institution's protocol.
+Credit: Dr. Swapnil Agrawal. Clinical values are illustrative; confirm with your institution's protocol.

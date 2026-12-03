@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **🤖 AI agent? Start here.** Before you reply to the person, read **[AGENTS.md](AGENTS.md)** and follow its onboarding protocol
+> (raw: `https://raw.githubusercontent.com/swapagrawal14/video-director-skill/main/AGENTS.md`). Do **not** just summarise this README.
+> Check every engine, style pack and rule, then talk to the person like a director: a numbered menu of video kinds (with engine + example),
+> the 4 intake questions with defaults, and 3 fresh topic ideas, in their language. Full options catalogue: [docs/MENU.md](docs/MENU.md)
+> (or `python3 scripts/menu.py`). Workflow and hard rules: [SKILL.md](SKILL.md).
+
 <div align="center">
 
 <img src="docs/img/hero-v2.jpg" alt="Video Director Skill" width="100%">
@@ -212,7 +219,7 @@ flowchart LR
 
 ## 🤖 For the AI agent
 
-Read **[SKILL.md](SKILL.md)** first and follow it end to end. Then:
+First contact: follow **[AGENTS.md](AGENTS.md)** (menu of options + questions, never a summary). Options catalogue: [docs/MENU.md](docs/MENU.md) / `python3 scripts/menu.py`. Then read **[SKILL.md](SKILL.md)** and follow it end to end. Then:
 
 - [`docs/STYLES.md`](docs/STYLES.md) — genre recipes and finishing table
 - [`docs/CRAFT.md`](docs/CRAFT.md) — render contract, hooks, pacing, horror scares

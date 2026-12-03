@@ -5,6 +5,8 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 
 # Video Director
 
+> **First contact with this repo ("check this")?** Follow [`AGENTS.md`](AGENTS.md) before replying: read the engines, packs and rules, then open with a menu of video kinds + the intake questions, never a README summary. Options catalogue: [`docs/MENU.md`](docs/MENU.md).
+
 > **RULE 0: animate like a studio, never a slideshow.** A cartoon (Doraemon, Shinchan, Peppa, Zack D. Films) is
 > many different drawings per second: key poses + in-betweens on twos, cut-out rigs with pivots, mouth/eye/hand
 > swaps, objects that perform the action. **One still picture + camera push/pan/zoom/shake + glows + labels is a

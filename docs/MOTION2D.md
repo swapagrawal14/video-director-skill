@@ -1,7 +1,7 @@
 ---
 name: layered-motion-video
 description: Make polished explainer / tutorial / story videos where the OBJECTS and CHARACTERS themselves move and act (bounce, pour, paint, drip, tick), in any visual style (claymation, desi flat illustration, paper cut-out, 3D-toy, ink), on any topic, synced to a voiceover. Use when someone asks for an "animated video", "motion graphics", "explainer", "claymation video", "tutorial video" — anything beyond a slideshow.
-author: Swapnil Agrawal (BDS intern)
+author: Dr. Swapnil Agrawal
 ---
 
 # Layered Motion Video
@@ -75,7 +75,7 @@ Reference renders: `motion2d/examples/posepack/metro_scene.py` (3 seated charact
 - Show a ~20 s sample scene first; build the full video only after the look is approved.
 - Send progress (each generated asset, preview sheets, sample) while working.
 - Never publish/post anything in the person's name without asking.
-- Credit line as the person specifies (e.g. "Swapnil Agrawal (BDS intern)").
+- Credit line as the person specifies (e.g. "Dr. Swapnil Agrawal").
 
 ## Repo layout
 ```

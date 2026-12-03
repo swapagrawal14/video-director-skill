@@ -97,4 +97,4 @@ Colour override: `--active RRGGBB` (accent) / `--idle RRGGBB` (text). `--upper`,
 | Cartoon episode | `letter-bounce` + `pop-word`; `none` + `karaoke-sweep` |
 | Screencast | `typewriter` + `lower-third-ticker` |
 
-Credit: Swapnil Agrawal (BDS intern)
+Credit: Dr. Swapnil Agrawal

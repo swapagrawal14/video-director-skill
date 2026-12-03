@@ -1,7 +1,7 @@
 ---
 name: artstyles
 description: Gallery of the 10 cartoon style packs in motion2d/cartoon.py (ARTSTYLES): outline, palette, motion feel, night grade, best use and prompt tips; plus how to add a pack or derive one from a reference.
-author: Swapnil Agrawal (BDS intern)
+author: Dr. Swapnil Agrawal
 ---
 
 # Art style packs
@@ -201,4 +201,4 @@ sets `boil`, `paper`, `night` from those and writes a swatch sheet next to the J
 reference's motion, and keep passing the reference image as the FIRST image input on every asset. Never copy the
 reference's characters, brand, logo, text or story, and never commit the reference file.
 
-Credit: Swapnil Agrawal (BDS intern)
+Credit: Dr. Swapnil Agrawal

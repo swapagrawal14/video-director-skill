@@ -59,4 +59,4 @@ draw-on frame ~8 ms (setup ~0.3 s), wobble_outline on a full-frame sprite ~180 m
 - The truck in the demo is drawn in code only so the example runs without an image model. For client work the
   mascot is generated raster art (asset rules in `docs/MOTION_DOODLE.md`) and gets the same finish.
 
-Credit: Swapnil Agrawal (BDS intern).
+Credit: Dr. Swapnil Agrawal.

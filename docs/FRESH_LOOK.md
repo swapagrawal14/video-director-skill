@@ -105,4 +105,4 @@ Look is free; facts are not. Appliance parts, steps, wire gauges, timings and in
 every clinical value in `FACTS.md` for review. Swapnil reviews the clinical details herself before anything ships;
 never publish for her.
 
-Credit: Swapnil Agrawal (BDS intern)
+Credit: Dr. Swapnil Agrawal

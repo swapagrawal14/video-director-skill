@@ -31,4 +31,4 @@ python3 scripts/qa.py out.mp4 --lufs -14                         # QA PASSED
 | 8.0 | lights back: it's the cat |
 | 8.5 / 10.4 | deadpan stare, back to sleep, credit |
 
-Credit: Swapnil Agrawal (BDS intern)
+Credit: Dr. Swapnil Agrawal

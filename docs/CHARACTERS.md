@@ -16,7 +16,7 @@
 Use `posepack3d.js` (below) only for packs whose drawings share one face.
 
 `template/posepack3d.js` puts painted characters into the three.js engine using the pose-to-pose method from
-[rigpop-motion](https://github.com/swapagrawal14/rigpop-motion) by Swapnil Agrawal (BDS intern).
+[rigpop-motion](https://github.com/swapagrawal14/rigpop-motion) by Dr. Swapnil Agrawal.
 
 **Pose first, motion second.** Every gesture is a fully drawn pose. Motion is the life laid on top of the
 current drawing, never limbs swung by code.

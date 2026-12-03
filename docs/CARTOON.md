@@ -1,7 +1,7 @@
 ---
 name: cartoon
 description: Full cartoon scenes and short episodes in ANY art style (pastel cel, anime, rubber-hose, chibi, crayon, paper, watercolour, desi gouache, dark horror, or a style read from the user's reference): locked style, acting pose packs, layered sets, story lighting, prop rigs, moving worlds, one beat sheet driving pose + SFX + camera.
-author: Swapnil Agrawal (BDS intern)
+author: Dr. Swapnil Agrawal
 ---
 
 # Cartoon playbook (agent-first)
@@ -311,4 +311,4 @@ Render one warm-up loop and export the second pass (keeps `Cast` pop state ident
 - SFX-only mixes (thunder, stingers) fail qa.py true peak with plain loudnorm: use `scripts/loudnorm.py in.wav out.wav -14 -1.0 --tame`.
 - A ceiling fan from a top-down blade PNG reads right if you rotate it, then squash it to ~0.26 height for perspective; integrate the rpm for wind-down/up instead of `spin(t)`.
 
-Credit: Swapnil Agrawal (BDS intern)
+Credit: Dr. Swapnil Agrawal
