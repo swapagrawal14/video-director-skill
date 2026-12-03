@@ -6,7 +6,10 @@ A **style pack** is one folder with one `style.json`. It decides every colour, f
 |---|---|---|
 | `swap-edu` | hot pink + yellow, Caveat / Permanent Marker, tulips, rough doodle accents | **Edu Made Fun** (Swapnil only) |
 | `swap-ai` | ink black + pink/yellow, same fonts, tulips | **Swap's AI World** (Swapnil only) |
-| `chalkboard` | dark green board, chalk white + yellow, Cabin Sketch / Schoolbell, rough accents | lessons, science, school topics |
+| `whiteboard-pro` | light grey board, black ink, Patrick Hand lettering, photographic marker hand; **no fixed palette** (pictures keep their natural colours, accent via `accent_from`) | default for whiteboard explainers |
+| `graph-paper` | notebook graph paper (`board.jpg`), blue pen ink, Caveat, pen hand, yellow highlighter | study notes, maths, planning |
+| `chalkboard` | dark green board with chalk dust, chalk white + yellow, Cabin Sketch / Schoolbell, chalk hand, `inkMode: light` | lessons, science, school topics |
+| `whiteboard-multi` | white board, multi-colour marker accents per scene | colourful whiteboard reels |
 | `minimal-mono` | white, black, one cobalt-blue accent, Inter, clean lines, no sparkles | productivity, business, "serious but friendly" |
 | `anime-pastel` | pastel pink / lavender / sky, rounded Baloo 2 + Nunito, sparkles, soft rounded cards | cute, art, lifestyle, fandom |
 | `newspaper-retro` | cream newsprint, Playfair Display + Lora serif, brick-red accent, UPPERCASE captions | history, news, storytelling |
@@ -61,6 +64,9 @@ Machine-readable schema: [`style.schema.json`](style.schema.json) (add `"$schema
 | `imageStylePrompt` | | the style sentence an AI must append to **every** illustration prompt for this pack, so images match. Always ends with "no text". |
 | `voice` | | `{ "name": "en-US-AriaNeural", "rate": "+5%" }`, an edge-tts voice for `voiceText` (props `voice` / `voiceRate` still win) |
 | `endCard` | | `{name, handle, channel, cta, avatar?, button?, ctaOutline?}`. No avatar = initials in a circle. |
+| `board` / `boardImage` | | handdrawn board look: `whiteboard`, `chalk`, or `image` + a texture file |
+| `hand` | | `marker`, `chalk` or `pen`: the photographic drawing hand (handdrawn engine) |
+| `inkMode` | | what `DrawOn` traces as outline: `dark`, `pen`, `light`, `alpha` |
 | `captions` | | `{highlightColor, case: "none"|"upper"|"lower", color?, stroke?}`; `stroke: "none"` turns off the outline |
 
 Asset paths starting with `./` are relative to the pack folder (for packs) or to the props file (for inline styles); `render.sh` copies them into the render automatically.

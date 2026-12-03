@@ -9,7 +9,7 @@ and everything moves through masks. The look comes from the swap-studio **style 
 ## What it gives you (`handdrawn/hd.py`)
 | Function | Effect |
 |---|---|
-| `load_style(name)` | One of 7 packs in `handdrawn/styles/` (swap-edu, swap-ai, chalkboard, minimal-mono, anime-pastel, newspaper-retro, neon-tech) or your own copied from `_template`. `extends` works. |
+| `load_style(name)` | A pack in `handdrawn/styles/` (whiteboard-pro, graph-paper, chalkboard, whiteboard-multi, swap-edu, swap-ai, minimal-mono, anime-pastel, newspaper-retro, neon-tech) or your own copied from `_template`. `extends` works. |
 | `paper(W, H, S)` | Paper or board background with fibre grain and a soft vignette |
 | `DrawOn(png).frame(p)` | **Pen draw-on**: the ink lines grow along themselves (per stroke group, geodesic order), then the colour washes in |
 | `boil(rgba, t)` | Hand-drawn line boil, redrawn 8 times a second |
@@ -18,6 +18,20 @@ and everything moves through masks. The look comes from the swap-studio **style 
 | `karaoke(...)` | Captions that pop the spoken word in the pack's accent colour (feed it words.json from TTS) |
 | `end_card(...)` | Avatar, name writing on, handle |
 | `encode(...)` | Frames to H.264 MP4, with optional audio |
+
+## Pro whiteboard (hand + colour-in)
+Demo: `handdrawn/examples/whiteboard-pro/render.py` (10 s, 16:9) · preview `docs/img/whiteboard-pro.gif`.
+
+| Piece | What it does |
+|---|---|
+| `DrawOn(png, ink=S['inkMode']).pro(p)` | Returns `(rgba, tip)`. The black outline is drawn first by one continuous pen walk (pen lifts and travels between strokes), then the image's **own** colours are coloured in with marker rows that settle to the flat fill. `p >= 1` is the original PNG exactly. |
+| `ink=` | `dark` black line art (default) · `pen` dark lines of any hue (blue pen) · `light` chalk lines (an opaque board picture gets alpha from brightness) · `alpha` every opaque pixel (text) |
+| `DrawOn(text_img(...), ink='alpha', order='ltr').pro(p, 1.0)` | Hand-lettered text written left to right with the tip. `write_on_tip(rgba, p)` gives the tip for the old `write_on`. |
+| `Hand(kind)` / `hand_for(S)` | Photographic hand PNG (`handdrawn/hands/`: marker, chalk, pen; tip anchor in `hands.json`) with soft shadow. The tool tip is pinned to the drawing tip every frame; wobble and a lagging lean rotate the hand *about* the tip, so it never leaves the line. |
+| `HandPath(hand, [(t0, t1, tip_fn), ...])` | Enters from off-frame along its forearm before a draw, glides (lifted) between close draws, exits after. `tip_fn(t)` = frame position of `pro()`'s tip. |
+| `accent_from(png)` | An accent colour taken from the picture's own fills. No fixed palette: titles and highlights follow the content. |
+
+Which board: **whiteboard-pro** for general explainers (light grey board, black ink, marker hand); **chalkboard** for lessons and science (chalk dust board, chalk hand, `inkMode: light`); **graph-paper** for study notes, maths, planning (grid paper, blue pen hand, yellow highlighter). Generate pictures with the pack's `imageStylePrompt`: bold closed black outlines, flat fills in the subject's natural colours, plain background, no text. The Hand is opt-in: only packs with `"hand"` get one from `hand_for`, and the old `DrawOn.frame()` path is unchanged.
 
 ## Making a video
 1. Pick a pack. Generate every illustration as a separate PNG with the pack's `imageStylePrompt`, using **bold dark outlines**, since `DrawOn` traces dark ink.
