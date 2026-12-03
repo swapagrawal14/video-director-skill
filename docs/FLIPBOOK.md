@@ -59,3 +59,13 @@ The body acts with flipbook drawings; the mouth follows the VO (`acting.PhonemeF
 `motion_qa` fails any drawing shown > 1.5 s (the ZMC video had four). `holds` adds an `mh_prompt` for each long hold:
 the same drawing with ONE tiny acting change (weight shift, head tilt, brows). Generate `raw/<i>_<label>_mh.png` as an
 edit of that drawing, run `check`, and the player swaps it in every 0.75 s, so the hold breathes and never freezes.
+
+## Floor lock: walk ON the floor, never up a wall (`motion2d/floor.py`)
+The first walk demo put the feet on one straight line and the boy walked up the wall under the window. Now:
+1. Per background, mark the floor polygon (where feet may stand) and the depth line in a scene json
+   (`floor.poly`, `near_y`, `far_y`, `near_scale`, `far_scale`), plus waypoints for each walk. Example: `examples/flipbook_walk/room_scene.json`.
+2. `python3 motion2d/floor.py preview scene.json bg.png out.png` draws the floor and paths and FAILS any path that leaves the floor
+   (the example's `bad_wall` path is caught on purpose). Look at out.png before rendering.
+3. Render with `walk_along(FlipWalk, path, t, base_scale)`: stride turns into distance along the path at the current depth scale
+   (smaller far away, feet still locked), the drawing mirrors when the path turns, every foot point is re-checked (OffFloorError).
+4. At the end of a path he stands on drawing 0: keep that hold under 1.5 s or give it a moving hold, or `motion_qa` fails it.
