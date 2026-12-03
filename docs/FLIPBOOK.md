@@ -35,7 +35,8 @@ breakdowns or keys.
 ## Walks: legs move, feet never slide (`stride`, `FlipWalk`)
 A wave keeps the legs still on purpose. For a walk, draw an IN-PLACE cycle and let the code move the body.
 1. `flipbook.py plan --action walk ...` (the model sheet is a SIDE PROFILE; draw all 8 drawings from it, they can be generated in parallel).
-   Name the near leg and the far leg (slightly darker) in every prompt, or the model swaps them.
+   Name the near leg and the far leg in every prompt, or the model swaps them. Never ask for the far leg
+   "darker": the model paints it grey/black (seen on the first demo). `plan` adds `WALK_LEGS` to every walk prompt.
 2. `flipbook.py check <shot>` (same drift gate; on the demo it caught a drawing with bright-blue shorts).
 3. `flipbook.py stride <shot> --facing left` measures the planted shoe in every drawing and writes `stride.json`:
    body travel per drawing = how far that shoe slid back, so on screen it stays put. Rule: the stance foot only moves

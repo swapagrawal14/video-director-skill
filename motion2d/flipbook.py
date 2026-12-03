@@ -84,6 +84,9 @@ STYLE = ('Same character as the reference image, identical face, hair, outfit, c
          'Flat 2D TV-anime cel shading (Doraemon / Shinchan style), clean black outlines, full body, '
          'feet at the same spot, plain pure green #00FF00 background, no shadow on the background, no text.')
 
+WALK_LEGS = (' Strict side profile. Both legs keep the SAME skin, sock and shoe colours as the reference; the far leg is'
+             ' simply drawn behind and partly hidden by the near leg, never shaded darker, grey or black.')
+
 
 def plan(char, action, out, custom=None):
     """Write <out>/flipbook.json: model-sheet prompt, one prompt per drawing, timing chart."""
@@ -92,6 +95,8 @@ def plan(char, action, out, custom=None):
     frames, prev = [], None
     for i, (lab, kind, hold, pose) in enumerate(rows):
         p = f"{STYLE} Character: {char}. Pose ({kind}): {pose}."
+        if action == 'walk':
+            p += WALK_LEGS
         if prev:
             p += f" Change only the pose from the previous drawing ({prev}); nothing else changes."
         frames.append({'i': i, 'label': lab, 'kind': kind, 'hold': int(hold), 'prompt': p,
