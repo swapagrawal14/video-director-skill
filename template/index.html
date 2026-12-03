@@ -307,6 +307,18 @@ const SUB_FX = {
   'chalk-hand': (t, a, p) => { g2.save(); g2.globalAlpha = clamp(a); const f = `700 ${Math.round(36 * K)}px Caveat`; const ws = t.split(' '); const n = Math.min(ws.length, 1 + Math.floor(p * ws.length * 1.1));
     g2.font = f; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.translate(W / 2, H - 80 * K); g2.rotate(-.03); g2.shadowColor = 'rgba(255,255,255,.35)'; g2.shadowBlur = 3 * K;
     const full = ws.join(' '), tw = g2.measureText(full).width; g2.textAlign = 'left'; g2.fillStyle = '#f1faee'; g2.fillText(ws.slice(0, n).join(' '), -tw / 2, 0); g2.restore(); },
+  'ransom-note': (t, a, p, s) => { g2.save(); g2.globalAlpha = clamp(a); const ch = t.toUpperCase().split(''); const fonts = ['Baloo', 'DVSerif', 'DVMono', 'Caveat'];
+    const pap = ['#fff8e1', '#ffe066', '#ffffff', '#ffd6e0', '#d7f5ff', '#1b1b1b']; const hsh = i => { const x = Math.sin(i * 12.9898 + t.length * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const n = Math.max(1, Math.ceil(ch.length * clamp(p * 1.4))); const sz = 30 * K, sp = sz * .82; const tw = ch.length * sp; let x = W / 2 - tw / 2; const y = H - 90 * K; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    ch.forEach((c, i) => { if (i >= n || c === ' ') { x += sp; return; } const r = hsh(i), q = back(clamp((s - i * .025) / .12)); const bg = pap[Math.floor(r * pap.length)];
+      g2.save(); g2.translate(x + sp / 2, y + (r - .5) * 8 * K); g2.rotate((r - .5) * .35); g2.scale(q, q); g2.fillStyle = bg; g2.fillRect(-sp * .48, -sz * .62, sp * .96, sz * 1.24);
+      g2.font = `${r > .5 ? 800 : 400} ${Math.round(sz * (.85 + .3 * hsh(i + 7)))}px ${fonts[Math.floor(hsh(i + 3) * fonts.length)]}`; g2.fillStyle = bg === '#1b1b1b' ? ACC : (r > .7 ? ACC : INK); g2.fillText(c, 0, 2 * K); g2.restore(); x += sp; }); g2.restore(); },
+  'roaming-punch': (t, a, p, s) => { g2.save(); g2.globalAlpha = clamp(a); const spots = [[.28, .30, -.06], [.72, .34, .05], [.5, .22, -.03], [.3, .62, .04], [.7, .66, -.05], [.5, .5, .02]];
+    let hh = 0; for (const c of t) hh = (hh * 31 + c.charCodeAt(0)) >>> 0; const [fx, fy, rot] = spots[hh % spots.length]; const ws = t.toUpperCase().split(' ');
+    const key = ws.reduce((m, w, i) => w.length > ws[m].length ? i : m, 0); const q = back(clamp(s / .18)); g2.translate(W * fx, H * fy); g2.rotate(rot); g2.scale(.6 + .4 * q, .6 + .4 * q);
+    g2.textAlign = 'center'; g2.textBaseline = 'middle'; const rest = ws.filter((w, i) => i !== key).join(' ');
+    g2.font = F(800, 56); outlined(ws[key], 0, rest ? -18 * K : 0, ACC, 'rgba(10,14,22,.95)', 9 * K);
+    if (rest) { g2.font = F(800, 26); outlined(rest, 0, 30 * K, '#fff', 'rgba(10,14,22,.95)', 7 * K); } g2.restore(); },
 };
 /* TEXTFX-END */
 function badge(text, sub, prog, col, a) { if (a <= 0) return; g2.save(); g2.globalAlpha = a; const x = W - 250 * K, y = 34 * K; card(x, y, 210 * K, 86 * K, 1, 'rgba(255,253,248,.97)', 24 * K);

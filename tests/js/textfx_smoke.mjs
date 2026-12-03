@@ -14,7 +14,7 @@ const F = (wt, px) => `${wt} ${Math.round(px * K)}px Baloo`;
 function wrapLines(text, maxW, font) { return [text]; }
 const modes = ['card-rise','slam-squash','typewriter','mask-wipe','letter-bounce','slide-stack','marker-sweep','draw-on','slow-fade','none','fade'];
 const steps = ['chip','counter-dial','tape-strip','none'];
-const caps = ['pill','pop-word','karaoke-sweep','lower-third-ticker','marker-highlight','outline-bold','typewriter-reveal','stacked-bounce','minimal-serif','chalk-hand'];
+const caps = ['pill','pop-word','karaoke-sweep','lower-third-ticker','marker-highlight','outline-bold','typewriter-reveal','stacked-bounce','minimal-serif','chalk-hand','ransom-note','roaming-punch'];
 for (const m of modes) { for (const st of steps) { for (const c of caps) {
   const P = { look: { title_motion: m, step_style: st, captions_preset: c } };
   const f = new Function('P','g2','K','W','H','ACC','ACC2','INK','clamp','lerp','ease','easeOut','back','F','wrapLines', blk + `
