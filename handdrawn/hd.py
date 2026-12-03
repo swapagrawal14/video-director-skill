@@ -416,19 +416,88 @@ def encode(frames_iter, out, W, H, fps=30, audio=None):
 
 
 # ---------- drawing hand (photographic PNG that holds the pen; opt-in, on by default only in packs with "hand") ----------
-HANDS = json.load(open(f'{HERE}/hands/hands.json'))
+HANDS = {k: v for k, v in json.load(open(f'{HERE}/hands/hands.json')).items() if not k.startswith('_')}
+
+
+def hand_anchors(rgba, tip=None, wrist=None):
+    """Tool tip, wrist and arm direction of a cut-out hand PNG (RGBA array). The arm is the widest run of the
+    cut-out touching the picture edge; the tip is the cut-out point farthest from it (the end of the tool); the
+    wrist is the narrowest cross-section between the knuckles and the arm. Pass tip / wrist to override."""
+    a = np.asarray(rgba); m = a[..., 3] > 128; h, w = m.shape
+    band = np.zeros_like(m); band[:3] = band[-3:] = True; band[:, :3] = band[:, -3:] = True
+    e = (m & band).astype(np.uint8)
+    n, lab, st, cen = cv2.connectedComponentsWithStats(e, 8)
+    ys, xs = np.nonzero(m)
+    if n > 1:
+        base = cen[1 + np.argmax(st[1:, 4])]
+    else:                                   # floating cut-out: the arm end is the far end of the main axis
+        c = np.array([xs.mean(), ys.mean()]); d2 = (xs - c[0]) ** 2 + (ys - c[1]) ** 2; k = np.argmax(d2)
+        base = np.array([xs[k], ys[k]], float)
+    if tip is None:
+        d2 = (xs - base[0]) ** 2 + (ys - base[1]) ** 2; k = np.argsort(d2)[-30:]
+        tip = (float(xs[k].mean()), float(ys[k].mean()))
+    tip = np.array(tip, float); u = base - tip; L = float(np.hypot(*u)); u = u / L
+    if wrist is None:
+        s = (xs - tip[0]) * u[0] + (ys - tip[1]) * u[1]; q = -(xs - tip[0]) * u[1] + (ys - tip[1]) * u[0]
+        nb = 120; bi = np.clip((s / L * nb).astype(int), 0, nb - 1)
+        lo = np.full(nb, np.inf); hi = np.full(nb, -np.inf); np.minimum.at(lo, bi, q); np.maximum.at(hi, bi, q)
+        wd = np.where(np.isfinite(lo), hi - lo, 0); wd = np.convolve(wd, np.ones(5) / 5, 'same')
+        i0 = int(nb * .12) + int(np.argmax(wd[int(nb * .12):int(nb * .55)]))
+        i1 = i0 + int(np.argmin(wd[i0:int(nb * .88)])); sw = (i1 + .5) / nb * L
+        wrist = tip + u * sw + np.array([-u[1], u[0]]) * (lo[i1] + hi[i1]) / 2
+    wrist = np.array(wrist, float)
+    return {'tip': tuple(tip), 'wrist': tuple(wrist), 'arm_angle_deg': math.degrees(math.atan2(u[1], u[0]))}
+
+
+def hand_ids(tool=None):
+    """Library hand ids, optionally only those whose tool kind matches (marker, pen, pencil, chalk, fountain)."""
+    return sorted(k for k, v in HANDS.items() if tool is None or v.get('kind') == tool)
+
+
+def pick_hand(kind='random', seed=0):
+    """Resolve 'random' / 'random:<tool kind>' to a library id, deterministically by seed."""
+    if not str(kind).startswith('random'): return kind
+    tool = kind.split(':', 1)[1] if ':' in kind else None
+    ids = hand_ids(tool) or hand_ids(); return ids[np.random.default_rng(seed).integers(len(ids))]
 
 
 class Hand:
     """A real photographed hand holding a marker / chalk / pen. Its tool tip is pinned to the drawing tip every
     frame (the tip never leaves the line); only the hand around it moves: a slow natural wobble and a small lean
     that lags behind the stroke direction, both rotations ABOUT the tip. Soft drop shadow on the board.
+    kind = a library id (hand_ids(): 'marker-wheatish', 'pen-dark', ...), 'random' / 'random:pen' (picked by
+    seed, so every video can get a different hand), or the path of your own cut-out PNG (tip found by
+    hand_anchors(); tip=(x, y) overrides). Size is natural: tip-to-wrist = `size` x frame_h (about a 20%-tall
+    hand); the forearm shows for `arm` x the hand length past the wrist and then fades out, so it never runs
+    across the board. scale= sets the image scale directly instead of size.
     Use HandPath to enter from off-frame before a draw, glide between draws and exit after."""
-    def __init__(self, kind='marker', scale=.62, shadow=.30, seed=0):
-        J = HANDS[kind]; self.kind = kind
-        self.img = np.array(Image.open(f'{HERE}/hands/{J["file"]}').convert('RGBA')).astype(np.float32)
-        self.tip0 = np.array(J['tip'], np.float32); self.arm = math.radians(J.get('arm_angle_deg', 32))
-        self.scale = scale; self.shadow = shadow; self.seed = seed
+    def __init__(self, kind='marker', scale=None, shadow=.30, seed=0, size=.34, frame_h=720, arm=.75, fade=.55, tip=None):
+        if isinstance(kind, str) and kind.lower().endswith('.png') and os.path.exists(kind):
+            img = np.array(Image.open(kind).convert('RGBA')); A = hand_anchors(img, tip=tip); self.kind = os.path.basename(kind)
+            J = {'tip': A['tip'], 'wrist': A['wrist'], 'arm_angle_deg': A['arm_angle_deg']}
+        else:
+            kind = pick_hand(kind, seed); J = HANDS[kind]; self.kind = kind
+            img = np.array(Image.open(f'{HERE}/hands/{J["file"]}').convert('RGBA'))
+            if tip is not None: J = dict(J, tip=tip)
+            if 'wrist' not in J: J = dict(J, **{k: v for k, v in hand_anchors(img, tip=J['tip']).items() if k == 'wrist'})
+        self.img = img.astype(np.float32); self.meta = J
+        self.tip0 = np.array(J['tip'], np.float32); self.wrist0 = np.array(J['wrist'], np.float32)
+        self.hand_len = float(np.hypot(*(self.wrist0 - self.tip0)))
+        u = (self.wrist0 - self.tip0) / max(self.hand_len, 1e-6); self.arm = math.atan2(u[1], u[0])
+        # natural forearm: keep `arm` x hand length past the wrist, fading out over the last `fade` of it
+        Hh, Ww = self.img.shape[:2]; yy, xx = np.mgrid[0:Hh, 0:Ww].astype(np.float32)
+        s = (xx - self.tip0[0]) * u[0] + (yy - self.tip0[1]) * u[1]
+        bd = np.zeros((Hh, Ww), bool); bd[:3] = bd[-3:] = True; bd[:, :3] = bd[:, -3:] = True
+        cut = s[bd & (self.img[..., 3] > 128) & (s > self.hand_len)]           # where the photo's own arm is cut off
+        self.arm_end = min(self.hand_len * (1 + arm), float(cut.min()) - 2 if cut.size else 1e9)
+        f = max(fade * (self.arm_end - self.hand_len), 1.0)
+        self.img[..., 3] *= np.clip((self.arm_end - s) / f, 0, 1)
+        self.scale = scale if scale is not None else size * frame_h / self.hand_len
+        self.shadow = shadow; self.seed = seed
+
+    def reach(self):
+        """Longest visible distance from the tool tip along the arm, in frame px (hand + forearm)."""
+        return self.arm_end * self.scale
 
     def matrix(self, tip, t, lean=0.0, lift=0.0):
         """2x3 affine: hand image -> frame, with the tool tip landing exactly on `tip`."""
@@ -458,7 +527,7 @@ class Hand:
 
     def offscreen(self, tip, W, H):
         """Where the hand rests out of frame: back along its own forearm."""
-        d = max(W, H) * 1.1; return (tip[0] + math.cos(self.arm) * d, tip[1] + math.sin(self.arm) * d)
+        d = max(W, H) * 1.1 + self.reach(); return (tip[0] + math.cos(self.arm) * d, tip[1] + math.sin(self.arm) * d)
 
 
 class HandPath:
@@ -518,6 +587,12 @@ class HandPath:
         return dst
 
 
-def hand_for(S, **kw):
-    """The pack's drawing hand (style.json "hand": "marker" | "chalk" | "pen"), or None for packs without one."""
-    k = S.get('hand'); return Hand(k, **kw) if k in HANDS else None
+def hand_for(S, hand=None, seed=None, **kw):
+    """The video's drawing hand: `hand` (per-video override, e.g. props hand) else the pack's style.json "hand",
+    as a library id, 'random' / 'random:<tool>' (seed, else the pack's "handSeed") or a PNG path. None when
+    neither names one (old packs)."""
+    k = hand or S.get('hand')
+    if not k: return None
+    if seed is None: seed = S.get('handSeed', 0)
+    ok = k in HANDS or str(k).startswith('random') or (str(k).lower().endswith('.png') and os.path.exists(k))
+    return Hand(k, seed=seed, **kw) if ok else None

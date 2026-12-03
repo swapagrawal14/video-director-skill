@@ -1,7 +1,13 @@
 """Whiteboard-pro demo (10 s, 16:9, silent): a real hand draws each picture live - ink outline first, then it
 colours in the flat fills with marker strokes - and hand-letters the title. python3 render.py [style] [out.mp4] [still_t ...]
+[--hand ID|random|random:pen|my_hand.png] [--seed N]: per-video hand (default: the pack's, picked by a seed from the
+output name, so different videos get different hands).
 Assets were made with the pack's imageStylePrompt (white background keyed to alpha)."""
-import sys, os
+import sys, os, zlib
+ARGS = sys.argv[1:]; OPT = {}
+for k in ('--hand', '--seed'):
+    if k in ARGS: i = ARGS.index(k); OPT[k] = ARGS[i + 1]; del ARGS[i:i + 2]
+sys.argv = sys.argv[:1] + ARGS
 EX = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(EX, '..', '..'))
 from hd import *
 STYLE = sys.argv[1] if len(sys.argv) > 1 else 'whiteboard-pro'; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/whiteboard_pro.mp4'
@@ -34,7 +40,8 @@ def tip_fn(it):
     return f
 
 
-HAND = hand_for(S, scale=.62)
+SEED = int(OPT['--seed']) if '--seed' in OPT else zlib.crc32(os.path.basename(OUT).encode()) % 1000
+HAND = hand_for(S, hand=OPT.get('--hand'), seed=SEED, frame_h=H)
 PATH = HandPath(HAND, [(it[3], it[4], tip_fn(it)) for it in ITEMS], glide=.5) if HAND else None
 
 

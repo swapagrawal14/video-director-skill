@@ -18,11 +18,11 @@ def _art(size=200):
 
 
 # ---------------------------------------------------------------- packs
-@pytest.mark.parametrize('name,hand,board', [('whiteboard-pro', 'marker', 'whiteboard'), ('graph-paper', 'pen', 'image'), ('chalkboard', 'chalk', 'chalk')])
-def test_new_packs_load_with_board_and_hand(name, hand, board):
+@pytest.mark.parametrize('name,tool,board', [('whiteboard-pro', 'marker', 'whiteboard'), ('graph-paper', 'pen', 'image'), ('chalkboard', 'chalk', 'chalk')])
+def test_new_packs_load_with_board_and_hand(name, tool, board):
     S = hd.load_style(name)
-    assert S['name'] == name and S.get('board') == board and S.get('hand') == hand
-    h = hd.hand_for(S, scale=.3); assert isinstance(h, hd.Hand) and h.kind == hand
+    assert S['name'] == name and S.get('board') == board and S.get('hand') == f'random:{tool}'
+    h = hd.hand_for(S, scale=.3); assert isinstance(h, hd.Hand) and h.kind in hd.hand_ids(tool)
     b = hd.paper(320, 180, S); assert b.shape == (180, 320, 3) and b.dtype == np.uint8 and b.std() > .5
     for role in ('title', 'body', 'caption'): assert os.path.exists(S['fonts'][role]['ttf'])
     assert S['imageStylePrompt'].rstrip('.').endswith('no watermark') and 'no text' in S['imageStylePrompt']
@@ -43,7 +43,7 @@ def test_old_packs_unchanged_no_hand():
 
 def test_hand_assets_have_tip_inside_opaque_tool():
     J = json.load(open(f'{HD}/hands/hands.json'))
-    for k in ('marker', 'chalk', 'pen'):
+    for k in hd.hand_ids():
         a = np.array(Image.open(f'{HD}/hands/{J[k]["file"]}'))[..., 3]
         x, y = map(int, map(round, J[k]['tip']))
         assert a[max(0, y - 6):y + 7, max(0, x - 6):x + 7].max() > 200        # tip sits on the tool

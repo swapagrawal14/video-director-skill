@@ -456,12 +456,7 @@
     },
     "hand": {
       "type": "string",
-      "enum": [
-        "marker",
-        "chalk",
-        "pen"
-      ],
-      "description": "photographic drawing hand that rides the draw-on tip (handdrawn/hands/). Omit = no hand."
+      "description": "photographic drawing hand that rides the draw-on tip (handdrawn/hands/hands.json). A library id (marker, marker-wheatish, marker-dark, bluemarker-dark, redmarker-wheatish-sleeve, pen, pen-wheatish, pencil-dark-sleeve, chalk, chalk-wheatish, fountain-light-sleeve), 'random' or 'random:<marker|pen|pencil|chalk|fountain>' (picked by seed, so each video gets its own hand), or a path to your own cut-out PNG. A video can override it: hand_for(S, hand=..., seed=...). Omit = no hand."
     },
     "inkMode": {
       "type": "string",
@@ -483,6 +478,10 @@
     "_colorNote": {
       "type": "string",
       "description": "free note"
+    },
+    "handSeed": {
+      "type": "integer",
+      "description": "seed for hand: random when the video passes none"
     }
   },
   "additionalProperties": false

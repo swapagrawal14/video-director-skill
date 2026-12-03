@@ -1,30 +1,179 @@
 {
+ "_note": "Drawing-hand library. tip = tool point (px), wrist = wrist centre (px); the Hand layer pins tip to the drawing tip, sizes the hand by tip-to-wrist and fades the forearm out a little past the wrist. kind = marker | pen | pencil | chalk | fountain. Add your own with make_hand.py.",
  "marker": {
   "file": "marker.png",
   "tip": [
-   2.4,
-   60.1
+   2.6,
+   118.9
   ],
-  "arm_angle_deg": 34.4,
-  "tool": "whiteboard marker"
+  "wrist": [
+   565.4,
+   372.3
+  ],
+  "arm_angle_deg": 30.6,
+  "kind": "marker",
+  "tool": "black whiteboard marker",
+  "skin": "light",
+  "sleeve": false
  },
  "chalk": {
   "file": "chalk.png",
   "tip": [
-   1.9,
-   51.6
+   3.8,
+   100.7
   ],
-  "arm_angle_deg": 29.7,
-  "tool": "chalk stick"
+  "wrist": [
+   539.0,
+   376.0
+  ],
+  "arm_angle_deg": 30.3,
+  "kind": "chalk",
+  "tool": "white chalk stick",
+  "skin": "light",
+  "sleeve": false
  },
  "pen": {
   "file": "pen.png",
   "tip": [
-   6.1,
-   66.0
+   3.4,
+   133.1
   ],
-  "arm_angle_deg": 31.5,
-  "tool": "ballpoint pen"
+  "wrist": [
+   526.8,
+   372.2
+  ],
+  "arm_angle_deg": 29.8,
+  "kind": "pen",
+  "tool": "blue ballpoint pen",
+  "skin": "light",
+  "sleeve": false
  },
- "_note": "Photographic hands (image-model PNGs, keyed, forearm extended off-frame). tip = pen/marker/chalk point in px; the Hand layer pins this point to the drawing tip."
+ "marker-wheatish": {
+  "file": "marker-wheatish.png",
+  "tip": [
+   3.0,
+   120.1
+  ],
+  "wrist": [
+   565.6,
+   371.7
+  ],
+  "arm_angle_deg": 30.5,
+  "kind": "marker",
+  "tool": "black whiteboard marker",
+  "skin": "wheatish",
+  "sleeve": false
+ },
+ "marker-dark": {
+  "file": "marker-dark.png",
+  "tip": [
+   2.6,
+   116.9
+  ],
+  "wrist": [
+   579.5,
+   382.0
+  ],
+  "arm_angle_deg": 30.5,
+  "kind": "marker",
+  "tool": "black whiteboard marker",
+  "skin": "dark",
+  "sleeve": false
+ },
+ "bluemarker-dark": {
+  "file": "bluemarker-dark.png",
+  "tip": [
+   2.6,
+   117.9
+  ],
+  "wrist": [
+   564.9,
+   371.0
+  ],
+  "arm_angle_deg": 30.6,
+  "kind": "marker",
+  "tool": "blue whiteboard marker",
+  "skin": "dark",
+  "sleeve": false
+ },
+ "redmarker-wheatish-sleeve": {
+  "file": "redmarker-wheatish-sleeve.png",
+  "tip": [
+   2.6,
+   123.9
+  ],
+  "wrist": [
+   555.0,
+   374.2
+  ],
+  "arm_angle_deg": 29.8,
+  "kind": "marker",
+  "tool": "red whiteboard marker",
+  "skin": "wheatish",
+  "sleeve": true
+ },
+ "pen-wheatish": {
+  "file": "pen-wheatish.png",
+  "tip": [
+   4.5,
+   132.6
+  ],
+  "wrist": [
+   523.9,
+   373.9
+  ],
+  "arm_angle_deg": 29.9,
+  "kind": "pen",
+  "tool": "blue ballpoint pen",
+  "skin": "wheatish",
+  "sleeve": false
+ },
+ "pencil-dark-sleeve": {
+  "file": "pencil-dark-sleeve.png",
+  "tip": [
+   3.4,
+   134.3
+  ],
+  "wrist": [
+   561.2,
+   416.0
+  ],
+  "arm_angle_deg": 30.4,
+  "kind": "pencil",
+  "tool": "yellow graphite pencil",
+  "skin": "dark",
+  "sleeve": true
+ },
+ "chalk-wheatish": {
+  "file": "chalk-wheatish.png",
+  "tip": [
+   3.6,
+   99.5
+  ],
+  "wrist": [
+   537.4,
+   374.2
+  ],
+  "arm_angle_deg": 30.3,
+  "kind": "chalk",
+  "tool": "white chalk stick",
+  "skin": "wheatish",
+  "sleeve": false
+ },
+ "fountain-light-sleeve": {
+  "file": "fountain-light-sleeve.png",
+  "tip": [
+   3.6,
+   130.8
+  ],
+  "wrist": [
+   474.3,
+   328.2
+  ],
+  "arm_angle_deg": 30.5,
+  "kind": "fountain",
+  "tool": "black fountain pen",
+  "skin": "light",
+  "sleeve": true
+ }
 }

@@ -69,6 +69,6 @@
     "stroke": "#132A1F"
   },
   "board": "chalk",
-  "hand": "chalk",
+  "hand": "random:chalk",
   "inkMode": "light"
 }

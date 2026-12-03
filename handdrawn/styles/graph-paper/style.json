@@ -42,7 +42,7 @@
   "decorations": [],
   "board": "image",
   "boardImage": "./board.jpg",
-  "hand": "pen",
+  "hand": "random:pen",
   "inkMode": "pen",
   "imageStylePrompt": "Neat ballpoint pen sketch in a study notebook, clean confident dark blue pen outlines, light pen hatching, flat fills in the natural colours that suit the subject, plain pure white background, single centered subject, no grid lines, no text, no letters, no numbers, no watermark.",
   "voice": {

@@ -42,7 +42,7 @@
   "sparkles": false,
   "decorations": [],
   "board": "whiteboard",
-  "hand": "marker",
+  "hand": "random:marker",
   "inkMode": "dark",
   "imageStylePrompt": "Professional whiteboard-animation illustration, bold clean black ink outlines of even thickness with a slightly hand-drawn line quality, every shape closed by an outline, flat solid fills in the natural colours that suit the subject, no gradients, no shading, no texture, plain pure white background, single centered subject with empty space around it, no text, no letters, no numbers, no watermark.",
   "voice": {
