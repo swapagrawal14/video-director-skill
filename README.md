@@ -27,50 +27,62 @@ Works with **Claude Code · Codex · Cursor · Gemini CLI · Hark** — or any a
 
 <table>
 <tr>
-<td width="42%" align="center">
-
-<img src="docs/img/dhai-baje.gif" alt="ढाई बजे horror short" width="270">
-
-**ढाई बजे · 2:30 AM** — Hindi horror Short (9:16, 64 s)<br>
-*Every time the bulb flickers, she gets closer.*<br>
-[Source](examples/dhai-baje/)
-
+<td width="33%" align="center" valign="top">
+<img src="docs/img/dhai-baje.gif" alt="ढाई बजे horror short" width="100%"><br>
+<b>ढाई बजे · 2:30 AM</b><br><sub>Hindi horror Short · 9:16 · 64 s</sub><br>
+<i>Every time the bulb flickers, she gets closer.</i><br>
+<a href="examples/dhai-baje/">Source</a>
 </td>
-<td width="58%" align="center">
-
-<img src="docs/img/braces-thumbnail.jpg" alt="Braces tutorial" width="100%">
-
-**Braces kaise lagte hain?** — 3D dental tutorial (16:9, Hinglish)<br>
-*Bonding to debonding, step by step, with callout labels.*<br>
-[Source](examples/braces-tutorial/)
-
+<td width="33%" align="center" valign="top">
+<img src="docs/img/zmc-fractures.gif" alt="ZMC fractures explainer" width="100%"><br>
+<b>ZMC fractures</b><br><sub>Zack D medical explainer · 9:16 · 90 s</sub><br>
+<i>Cricket ball to the cheek, real X-ray films, Gillies lift and plating. Lips follow real phonemes.</i><br>
+<a href="examples/zmc-fractures-zackd/">Source + process</a> · <a href="examples/zmc-fractures-zackd/ZMC_Fractures_preview.mp4">Watch</a>
+</td>
+<td width="33%" align="center" valign="top">
+<img src="docs/img/powercut-cartoon.gif" alt="2 AM Power Cut cartoon" width="100%"><br>
+<b>2 AM Power Cut</b><br><sub>Pastel cartoon Short · 9:16 · 12 s</sub><br>
+<i>Exam kal hai, light chali gayi... aur nikli hostel ki billi.</i><br>
+<a href="examples/powercut-cartoon/">Source</a> · <a href="examples/powercut-cartoon/2AM_Power_Cut.mp4">Watch</a>
+</td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top">
+<img src="docs/img/swap-creations-intro.gif" alt="Swap Creations logo intro" width="100%"><br>
+<b>Swap Creations</b><br><sub>Logo intro · 9:16 · 15 s</sub><br>
+<i>Any logo is broken into parts and animated.</i><br>
+<a href="examples/swap-creations-intro/">Source</a> · <a href="docs/LOGO_INTRO.md">How</a>
+</td>
+<td width="33%" align="center" valign="top">
+<img src="docs/img/truck-sting.gif" alt="ZIPZOOM truck sting" width="100%"><br>
+<b>ZIPZOOM</b><br><sub>Hand-drawn sting · 9:16 · 6 s</sub><br>
+<i>On twos, line boil, marker fills, paper grain.</i><br>
+<a href="examples/truck-sting/">Source</a> · <a href="docs/HANDDRAWN_FINISH.md">How</a>
+</td>
+<td width="33%" align="center" valign="top">
+<img src="docs/img/painted-duet.gif" alt="चाय में नमक painted duet" width="100%"><br>
+<b>चाय में नमक</b><br><sub>Painted duet · Hindi dialogue · 16 s</sub><br>
+<i>Painted characters that talk, listen and react.</i><br>
+<a href="examples/painted-duet/">Source</a> · <a href="docs/CHARACTERS.md">How</a>
 </td>
 </tr>
 </table>
-
-<p align="center">
-<img src="docs/img/zmc-fractures.gif" alt="ZMC fractures explainer" width="240"><br>
-<b>ZMC fractures &amp; management</b> — Zack D medical explainer (9:16, 90 s, Hinglish)<br>
-<i>Cricket ball to the cheek, the zygoma breaks at 4 joints, real Waters/SMV/CT films, Gillies lift and 3-point plating. The host acts on her own words and her lips follow the real phonemes.</i><br>
-<a href="examples/zmc-fractures-zackd/">Source + full process</a> · <a href="examples/zmc-fractures-zackd/ZMC_Fractures_preview.mp4">Watch (MP4)</a><br>
-<sub>Made by Dr. Swapnil Agrawal</sub>
-</p>
-
-<p align="center">
-<img src="docs/img/swap-creations-intro.gif" alt="Swap Creations logo intro" width="240"><br>
-<b>Swap Creations</b> — logo intro (9:16, 15 s)<br>
-<i>Give any logo: the tool breaks it into parts (shape, colours, letters, sparkles) and animates the intro.</i><br>
-<a href="examples/swap-creations-intro/">Source</a> · <a href="docs/LOGO_INTRO.md">How</a> · <code>python3 motion2d/logo_intro.py logo.png out.mp4</code>
-</p>
-
-<p align="center"><img src="docs/img/truck-sting.gif" alt="ZIPZOOM truck sting: hand-drawn finish" width="240"><br><b>ZIPZOOM</b> — hand-drawn truck sting (9:16, 6 s, fully procedural): on twos, line boil, wobbly re-inked outlines, marker fills, paper grain · <a href="examples/truck-sting/">Source</a> · <a href="docs/HANDDRAWN_FINISH.md">How</a></p>
-
-<p align="center">
-<img src="docs/img/powercut-cartoon.gif" alt="2 AM Power Cut: pastel cartoon short" width="270"><br>
-<b>2 AM Power Cut</b> — pastel cartoon Short (9:16, 12 s, SFX only)<br>
-<i>Exam kal hai, light chali gayi, takiye pe do aankhein... aur nikli hostel ki billi.</i><br>
-<a href="examples/powercut-cartoon/">Source</a> · <a href="examples/powercut-cartoon/2AM_Power_Cut.mp4">Watch with sound (MP4)</a> · <a href="docs/CARTOON.md">How</a>
-</p>
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<img src="docs/img/braces-thumbnail.jpg" alt="Braces tutorial" width="100%"><br>
+<b>Braces kaise lagte hain?</b><br><sub>Dental tutorial · 16:9 · Hinglish</sub><br>
+<i>Bonding to debonding, step by step, with callout labels.</i><br>
+<a href="examples/braces-tutorial/">Source</a>
+</td>
+<td width="50%" align="center" valign="top">
+<img src="docs/img/flipbook-walk.gif" alt="Flipbook walk cycle" width="100%"><br>
+<b>Flipbook walk (new)</b><br><sub>Frame-by-frame cartoon · 16:9</sub><br>
+<i>8 image-model drawings, feet locked to the floor, smaller as he walks into the room.</i><br>
+<a href="examples/flipbook_walk/">Source</a> · <a href="docs/FLIPBOOK.md">How</a>
+</td>
+</tr>
+</table>
 
 > The horror short above was written, voiced, lit, scored, captioned, graded and QA-checked by an agent using this repo — in under an hour, with **zero paid APIs and zero stock footage.**
 
@@ -83,7 +95,21 @@ Run the repo from Claude Desktop, Cursor, Claude Code or any MCP client: see [`m
 ## What can I ask for?
 Open [`prompts/`](prompts/README.md) for ready-to-use prompts: tutorials, explainers, stories, promos, science, and ways to remix the engines into something new.
 
-## 🎭 Painted characters that act (new)
+## ✏️ Real cartoon animation, frame by frame (new)
+
+Hero characters are animated like Doraemon and Shinchan: a **new full drawing for every pose**, not a chopped-up puppet.
+
+| Add-on | What it does |
+|---|---|
+| `flipbook.py plan / check` | Writes one image-model prompt per drawing + a timing chart, keys the green, registers every drawing to the model sheet, and **rejects off-model drawings** (wrong colours, wrong arm, size drift) |
+| `flipbook.py stride` + `FlipWalk` | Walk cycles where the legs really move and the **planted foot never slides** |
+| `motion2d/floor.py` | Characters walk **on the floor**, get smaller as they walk away, and a path up a wall fails the gate |
+| `TalkingFlipbook` | Lip-sync from real phoneme timings rides the drawn head as it tilts and bobs |
+| `flipbook.py holds` | Long holds get a second "moving hold" drawing, so nothing freezes for more than 1.5 s |
+
+Docs: [docs/FLIPBOOK.md](docs/FLIPBOOK.md) · Demo: [examples/flipbook_walk](examples/flipbook_walk/)
+
+## 🎭 Painted characters that act
 
 `template/headrig3d.js` and `template/posepack3d.js` (three.js engine, only when real 3D is asked for; the raster pose-pack route in `motion2d/` is the default) bring the [Rigpop Motion](https://github.com/swapagrawal14/rigpop-motion) method into the three.js engine: **pose first, motion second**.
 
@@ -95,8 +121,6 @@ Open [`prompts/`](prompts/README.md) for ready-to-use prompts: tutorials, explai
 - **Speaking rotations** (talk, point, talk) and pinned listen, think and laugh poses, all directed in time
 - **Painted sets** as backdrops with camera parallax, push-ins and hard cuts to a medium on the punchline
 - **Strict no-SVG rule,** enforced by `lint.py`
-
-<p align="center"><img src="docs/img/painted-duet.gif" alt="चाय में नमक: painted duet" width="270"></p>
 
 Docs: [docs/CHARACTERS.md](docs/CHARACTERS.md) · Demo: [examples/painted-duet](examples/painted-duet) (Hindi dialogue, 16 s)
 
@@ -171,7 +195,7 @@ flowchart LR
   A[Brief] --> B[Recipe + script<br>project.json]
   B --> C[Voice-over<br>+ word timings]
   C --> D[timing.json]
-  D --> E[Image frames + rigs<br>pose packs, cut-outs]
+  D --> E[Flipbook drawings<br>pose packs, cut-outs]
   E --> F[Lint + preview stills]
   F --> G[Chunked parallel render]
   C --> H[Music + SFX mix<br>-14 LUFS]
@@ -230,7 +254,7 @@ Patterns studied (no code copied) from HeyGen HyperFrames, Remotion agent skills
 
 ## 💜 Made by
 
-**Swapnil Agrawal (BDS intern)** — AI builder, author and educator<br>
+**Dr. Swapnil Agrawal** — AI builder, author and educator<br>
 YouTube: *Swap's AI World* · [LinkedIn](https://www.linkedin.com/in/swapnil-agrawal-109a3321b) · [X @ai_artist1411](https://x.com/ai_artist1411) · [GitHub](https://github.com/swapagrawal14)
 
 ⭐ If this made you a video, star the repo and tag me. I'd love to see it.
