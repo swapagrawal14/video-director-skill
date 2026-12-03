@@ -1,0 +1,30 @@
+{
+ "marker": {
+  "file": "marker.png",
+  "tip": [
+   2.4,
+   60.1
+  ],
+  "arm_angle_deg": 34.4,
+  "tool": "whiteboard marker"
+ },
+ "chalk": {
+  "file": "chalk.png",
+  "tip": [
+   1.9,
+   51.6
+  ],
+  "arm_angle_deg": 29.7,
+  "tool": "chalk stick"
+ },
+ "pen": {
+  "file": "pen.png",
+  "tip": [
+   6.1,
+   66.0
+  ],
+  "arm_angle_deg": 31.5,
+  "tool": "ballpoint pen"
+ },
+ "_note": "Photographic hands (image-model PNGs, keyed, forearm extended off-frame). tip = pen/marker/chalk point in px; the Hand layer pins this point to the drawing tip."
+}

@@ -38,6 +38,26 @@ def paper(W, H, S, seed=1):
     g = cv2.resize(cv2.GaussianBlur(g, (0, 0), 1.2), (W, H), interpolation=cv2.INTER_CUBIC)
     fine = rng.normal(0, 1, (H, W)).astype(np.float32)
     yy, xx = np.mgrid[0:H, 0:W]; v = 1 - .18 * (((xx - W / 2) / W) ** 2 + ((yy - H / 2) / H) ** 2) * 2
+    board = S.get('board')
+    if board == 'image' and S.get('boardImage'):        # a photographed/generated board texture (graph paper)
+        p = S['boardImage']; p = p if os.path.isabs(p) else f"{HERE}/styles/{S['name']}/{p.lstrip('./')}"
+        im = Image.open(p).convert('RGB'); s_ = max(W / im.width, H / im.height)
+        im = im.resize((int(im.width * s_ + 1), int(im.height * s_ + 1)), Image.LANCZOS)
+        x0, y0 = (im.width - W) // 2, (im.height - H) // 2
+        b = np.array(im.crop((x0, y0, x0 + W, y0 + H)), np.float32)
+        return np.clip(b * (1 - (1 - v[..., None]) * .6) + fine[..., None] * 1.5, 0, 255).astype(np.uint8)
+    if board == 'whiteboard':                            # light grey board, soft studio vignette, faint ghosting
+        v2 = 1 - .17 * (((xx - W * .45) / W) ** 2 + ((yy - H * .4) / H) ** 2) * 2
+        ghost = cv2.resize(rng.normal(0, 1, (6, 10)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        img = c[None, None] * v2[..., None] + (ghost * 2.2 + fine * 1.2)[..., None]
+        return np.clip(img, 0, 255).astype(np.uint8)
+    if board == 'chalk':                                 # slate board: cloudy chalk dust + old eraser swipes
+        dust = cv2.resize(rng.random((8, 14)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)
+        swipe = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), sigmaX=60, sigmaY=6)
+        swipe = swipe / (np.abs(swipe).max() + 1e-6)
+        speck = (rng.random((H, W)) > .9985).astype(np.float32); speck = cv2.GaussianBlur(speck, (0, 0), .8) * 60
+        img = c[None, None] * v[..., None] + (dust * 14 + np.clip(swipe, 0, 1) * 11 + g * 3 + fine * 3 + speck)[..., None]
+        return np.clip(img, 0, 255).astype(np.uint8)
     img = c[None, None] * v[..., None] + (g * 5 + fine * 3)[..., None]
     return np.clip(img, 0, 255).astype(np.uint8)
 
@@ -47,22 +67,40 @@ class DrawOn:
     """Pen draw-on for a PNG: ink lines appear in a traced order, then the colour fill washes in.
     Order = per connected stroke group (top-left first), geodesic distance inside the group from its first point,
     so the line grows along itself like a pen, not as a wipe."""
-    def __init__(self, path_or_img, scale=1.0, ink_thr=90):
+    def __init__(self, path_or_img, scale=1.0, ink_thr=90, ink='dark', order='rows'):
+        """ink: 'dark' (default: black line art, lum < ink_thr), 'pen' (dark line art of any hue, e.g. blue pen), 'light' (chalk: bright lines on a dark board;
+        an opaque board picture gets its alpha from brightness), 'alpha' (every opaque pixel is ink: text images).
+        order: 'rows' (default, top-left first) or 'ltr' (left to right, for a line of text written by the hand)."""
         im = path_or_img if isinstance(path_or_img, Image.Image) else Image.open(path_or_img)
         im = im.convert('RGBA')
         if scale != 1: im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
         self.rgba = np.array(im).astype(np.float32)
         a = self.rgba[..., 3]; lum = self.rgba[..., :3].mean(-1)
-        ink = ((lum < ink_thr) & (a > 120)).astype(np.uint8)
+        mode = ink
+        if ink == 'light':
+            if a.min() > 250:   # chalk drawing on an opaque board: alpha from how much brighter than the board
+                bgl = np.percentile(lum, 50); self.rgba[..., 3] = a = np.clip((lum - bgl - 12) * 4, 0, 255)
+            ink = ((lum > (ink_thr if ink_thr != 90 else 150)) & (a > 120)).astype(np.uint8)
+        elif ink == 'alpha':
+            ink = (a > 120).astype(np.uint8)
+        elif ink == 'pen':   # coloured pen line art (blue ballpoint): dark pixels of any hue are the outline
+            ink = ((lum < (ink_thr if ink_thr != 90 else 110)) & (a > 120)).astype(np.uint8)
+        else:
+            ink = ((lum < ink_thr) & (a > 120)).astype(np.uint8)
         ink = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-        self.ink = ink.astype(bool)
-        self.rank = self._order(ink)
+        self.ink = ink.astype(bool); self.order = order
+        # pro() outline = the black ink only (dark but colourful fills such as a purple sweater are coloured in later)
+        sat = self.rgba[..., :3].max(-1) - self.rgba[..., :3].min(-1)
+        self.line = self.ink & (sat < 55) if mode == 'dark' else self.ink.copy()
+        self.rank = self._order(ink, order)
+        self._fill = None
 
     @staticmethod
-    def _order(ink):
+    def _order(ink, order='rows'):
         h, w = ink.shape; small = cv2.resize(ink, (max(1, w // 3), max(1, h // 3)), interpolation=cv2.INTER_AREA) > 0
         n, lab, st, _ = cv2.connectedComponentsWithStats(small.astype(np.uint8), 8)
-        comps = sorted(range(1, n), key=lambda i: (st[i, 1] // 40, st[i, 0]))
+        key = (lambda i: (st[i, 0], st[i, 1])) if order == 'ltr' else (lambda i: (st[i, 1] // 40, st[i, 0]))
+        comps = sorted(range(1, n), key=key)
         sizes = np.array([st[i, 4] for i in comps], np.float64); total = sizes.sum() or 1
         R = np.full(small.shape, 2.0, np.float32); done = 0.
         for i, s in zip(comps, sizes):
@@ -87,6 +125,174 @@ class DrawOn:
         fill_a = a * (fp ** 1.5) * (~self.ink)
         out[..., 3] = np.where(line, a, fill_a)
         return out
+
+    # ----- pro whiteboard order: ink outline first, then the colour is coloured in by marker strokes -----
+    @staticmethod
+    def _thin(m):
+        """Zhang-Suen thinning (numpy): a thick ink blob -> its 1-px centre line, so the pen walks a stroke once."""
+        m = np.pad(m.astype(np.uint8), 1)
+        while True:
+            changed = False
+            for step in (0, 1):
+                P = [np.roll(np.roll(m, -dy, 0), -dx, 1) for dy, dx in ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))]
+                B = sum(P); A = sum(((P[k] == 0) & (P[(k + 1) % 8] == 1)) for k in range(8))
+                if step == 0: c = (P[0] * P[2] * P[4] == 0) & (P[2] * P[4] * P[6] == 0)
+                else: c = (P[0] * P[2] * P[6] == 0) & (P[0] * P[4] * P[6] == 0)
+                rm = (m == 1) & (B >= 2) & (B <= 6) & (A == 1) & c
+                if rm.any(): m[rm] = 0; changed = True
+            if not changed: return m[1:-1, 1:-1].astype(bool)
+
+    def _pro_order(self):
+        """Pen path for pro(): one continuous depth-first walk along each stroke group (top-left first, keeps going
+        straight at forks), so there is ONE moving tip, never several growing fronts. Returns per-pixel rank,
+        sorted tip points and runs (pieces of the walk without a jump; the pen lifts between runs)."""
+        if hasattr(self, '_po'): return self._po
+        line = self.line.astype(np.uint8); h, w = line.shape; f = 3
+        small = cv2.resize(line, (max(1, w // f), max(1, h // f)), interpolation=cv2.INTER_AREA) > 0
+        n, lab, st, _ = cv2.connectedComponentsWithStats(small.astype(np.uint8), 8)
+        key = (lambda i: (st[i, 0], st[i, 1])) if self.order == 'ltr' else (lambda i: (st[i, 1] // 40, st[i, 0]))
+        skel = self._thin(small)
+        for i in range(1, n):            # keep at least one pixel of every group
+            g = lab == i
+            if not (skel & g).any(): ys_, xs_ = np.nonzero(g); skel[ys_[len(ys_) // 2], xs_[len(xs_) // 2]] = True
+        lab = np.where(skel, lab, 0)
+        seen = np.zeros(small.shape, bool); seq = []
+        nb = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+        for i in sorted(range(1, n), key=key):
+            ys, xs = np.nonzero(lab == i)
+            if not len(ys): continue
+            nbc = sum(np.roll(np.roll(lab == i, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1))[ys, xs] - 1
+            ends = np.nonzero(nbc <= 1)[0]                    # start at a line end when there is one
+            k = ends[np.argmin((xs + ys * .5)[ends])] if len(ends) else np.argmin(xs + ys * .5)
+            stack = [((int(ys[k]), int(xs[k])), (0, 1))]
+            while stack:
+                (y, x), d = stack.pop()
+                if seen[y, x]: continue
+                seen[y, x] = True; seq.append((y, x))
+                cand = []
+                for dy, dx in nb:
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < small.shape[0] and 0 <= xx < small.shape[1] and lab[yy, xx] == i and not seen[yy, xx]:
+                        cand.append((dy * d[0] + dx * d[1], (yy, xx), (dy, dx)))
+                cand.sort(key=lambda c: c[0])          # straightest neighbour pushed last = walked next
+                for _, p, dd in cand: stack.append((p, dd))
+        N = max(1, len(seq)); Rs = np.full(small.shape, 2.0, np.float32)
+        for j, (y, x) in enumerate(seq): Rs[y, x] = j / N
+        runs = []; r0 = 0
+        for j in range(1, len(seq) + 1):
+            if j == len(seq) or max(abs(seq[j][0] - seq[j - 1][0]), abs(seq[j][1] - seq[j - 1][1])) > 1:
+                runs.append((r0 / N, j / N)); r0 = j
+        Rr = Rs.copy()
+        for _ in range(12):              # the thick line around the centre line appears as the walk passes it
+            miss = small & (Rr >= 2)
+            if not miss.any(): break
+            Rr = np.where(miss, cv2.erode(Rr, np.ones((3, 3), np.uint8)), Rr)
+        Rr = np.where(small, Rr, 2.0)
+        R = cv2.resize(Rr.astype(np.float32), (w, h), interpolation=cv2.INTER_NEAREST)
+        R = np.where(self.line, R, 2.0).astype(np.float32)
+        for _ in range(8):   # line pixels the 1/3-scale walk missed take their neighbour's rank (no gaps)
+            miss = self.line & (R >= 2)
+            if not miss.any(): break
+            R = np.where(miss, cv2.erode(R, np.ones((3, 3), np.uint8)), R)
+        R = np.where(self.line & (R >= 2), 1.0, R)
+        pts = np.array([((x + .5) * w / small.shape[1], (y + .5) * h / small.shape[0]) for y, x in seq], np.float32).reshape(-1, 2)
+        self._po = (R, np.arange(len(seq), dtype=np.float32) / N, pts, runs); return self._po
+
+    def tip(self, lp):
+        """Pen tip (x, y) in this image's pixels when the pro outline is drawn to lp (0..1); None before it starts."""
+        _, r, P, _ = self._pro_order()
+        if lp <= 0 or not len(r): return None
+        i = int(np.searchsorted(r, min(lp, 1.0), 'right')) - 1
+        if i < 0: return None
+        return tuple(P[max(0, i - 2):i + 1].mean(0))
+
+    def _warp(self, q):
+        """Outline progress q (0..1, pen-up moves included) -> (ink progress, tip). Between runs the pen lifts and
+        travels to the next start instead of teleporting; travel time grows with the distance."""
+        if not hasattr(self, '_wp'):
+            runs = self._pro_order()[3]; diag = math.hypot(*self.ink.shape); plan = []; prev_end = None
+            for s0, s1 in runs:
+                a = self.tip(s0 + 1e-7); b = self.tip(s1 - 1e-7)
+                if a is not None and prev_end is not None:
+                    d = math.hypot(a[0] - prev_end[0], a[1] - prev_end[1])
+                    if d > 9: plan.append(('move', s0, s0, prev_end, a, min(.05, .08 * d / diag)))
+                plan.append(('ink', s0, s1, None, None, s1 - s0)); prev_end = b
+            tot = sum(x[5] for x in plan) or 1
+            self._wp = (plan, np.cumsum([0] + [x[5] / tot for x in plan]))
+        plan, cum = self._wp
+        if q >= 1 or not plan: return min(1., q), self.tip(min(1., q))
+        k = int(np.clip(np.searchsorted(cum, q, 'right') - 1, 0, len(plan) - 1)); u = (q - cum[k]) / max(1e-9, cum[k + 1] - cum[k])
+        kind, s0, s1, A, B, _ = plan[k]
+        if kind == 'move':
+            e = ease(u); return s0 - 1e-7, (A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e)
+        lp = s0 + (s1 - s0) * u; return lp, self.tip(lp)
+
+    def _fill_plan(self):
+        """Colour-in order: each enclosed colour area (top-left first) is filled by back-and-forth marker rows."""
+        if self._fill is not None: return self._fill
+        a = self.rgba[..., 3]; fill = ((a > 30) & ~self.line).astype(np.uint8)
+        n, lab, st, cen = cv2.connectedComponentsWithStats(fill, 4)
+        left = [i for i in range(1, n)]; comps = []
+        cur = np.array([0., 0.])
+        while left:   # nearest next colour area: the hand travels little between areas
+            j = min(left, key=lambda i: (cen[i][0] - cur[0]) ** 2 + (cen[i][1] - cur[1]) ** 2)
+            comps.append(j); left.remove(j); cur = np.array(cen[j], float)
+        tiny = max(40, .004 * fill.sum())
+        order = np.full(a.shape, 2.0, np.float32); ys_all, xs_all = [], []
+        keys = []; bigs = []
+        for ci, i in enumerate(comps):
+            ys, xs = np.nonzero(lab == i)
+            sh = int(np.clip(st[i, 3] / 3, 8, 24)); row = (ys - st[i, 1]) // sh
+            u = np.where(row % 2 == 0, xs, -xs) + (ys - st[i, 1]) * .35   # slanted, alternating marker rows
+            keys.append(np.stack([np.full(len(ys), ci), row, u], 1)); ys_all.append(ys); xs_all.append(xs)
+            bigs.append(np.full(len(ys), st[i, 4] >= tiny))
+        if not keys:
+            self._fill = (order, np.zeros((0, 2), np.float32), np.zeros(0, int)); return self._fill
+        K = np.concatenate(keys); ys = np.concatenate(ys_all); xs = np.concatenate(xs_all)
+        o = np.lexsort((K[:, 2], K[:, 1], K[:, 0])); N = len(o)
+        order[ys[o], xs[o]] = np.arange(N, dtype=np.float32) / max(1, N - 1)
+        P = np.stack([xs[o], ys[o]], 1).astype(np.float32); big = np.concatenate(bigs)[o]
+        self._fill = (order, P, np.nonzero(big)[0]); return self._fill
+
+    def fill_tip(self, fp):
+        order, P, big = self._fill_plan()
+        if fp <= 0 or fp >= 1 or not len(big): return None
+        i = int(fp * (len(P) - 1)); j = int(np.searchsorted(big, i, 'right')) - 1   # tiny specks fill without the hand
+        j = max(j, 0); win = max(40, int(.012 * len(big)))
+        return tuple(P[big[max(0, j - win):j + 1]].mean(0))
+
+    def pro(self, p, line_frac=.6, seed=0):
+        """Pro whiteboard draw: lines draw on over [0, line_frac], then the flat colour is coloured in with
+        streaky marker rows that settle to the clean fill. Returns (rgba float, tip (x, y) or None).
+        p >= 1 gives the original image exactly."""
+        if p >= 1: return self.rgba.copy(), None
+        if p <= 0: out = self.rgba.copy(); out[..., 3] = 0; return out, None
+        a = self.rgba[..., 3]; lp = self._warp(min(1., p / line_frac))[0]; fp = max(0., (p - line_frac) / (1 - line_frac)) if line_frac < 1 else 0.
+        if not hasattr(self, '_line_rank'):
+            r = self._pro_order()[0]
+            near = cv2.erode(r, np.ones((5, 5), np.uint8))               # anti-aliased edge pixels take the nearest ink rank
+            lum = self.rgba[..., :3].mean(-1)
+            self._line_rank = np.where(self.line, r, near)
+            self._line_str = np.where(self.line, 1., np.clip((200 - lum) / 110, 0, 1) * (near < 2))
+            rng = np.random.default_rng(seed + 11); h, w = a.shape
+            self._streak = cv2.GaussianBlur(rng.random((h, w)).astype(np.float32), (0, 0), sigmaX=6, sigmaY=.7)
+            self._streak = (self._streak - self._streak.min()) / (np.ptp(self._streak) + 1e-6)
+        line_a = a * self._line_str * (self._line_rank <= lp)
+        out = self.rgba.copy(); fa = np.zeros_like(a)
+        if fp > 0:
+            order = self._fill_plan()[0]
+            reveal = np.clip((fp - order) / .004, 0, 1)
+            settle = np.clip((fp - order) / .12, 0, 1)                    # wet marker streaks settle to flat colour
+            fa = a * reveal * (1 - .28 * self._streak * (1 - settle))
+        if not hasattr(self, '_inkc'):
+            self._inkc = self.rgba[self.line][:, :3].mean(0) if self.line.any() else np.zeros(3, np.float32)
+        # anti-aliased edge pixels show as ink until the colour reaches them (no coloured fringe on the bare outline)
+        w = (fa / np.maximum(np.maximum(line_a, fa), 1e-3))[..., None]
+        edge = ((self._line_str > 0) & ~self.line)[..., None]
+        out[..., :3] = np.where(edge, self.rgba[..., :3] * w + self._inkc * (1 - w), self.rgba[..., :3])
+        out[..., 3] = np.maximum(line_a, fa)
+        tip = self._warp(min(1., p / line_frac))[1] if fp <= 0 else self.fill_tip(fp)
+        return out, tip
 
 
 # ---------- boil ----------
@@ -118,6 +324,15 @@ def write_on(rgba, p, soft=18, seed=3):
     out = rgba.copy(); out[..., 3] *= m; return out
 
 
+def write_on_tip(rgba, p, soft=18):
+    """Where the pen is for write_on(rgba, p): the leading edge, at the ink's middle in that column. None if off."""
+    h, w = rgba.shape[:2]
+    if p <= 0 or p >= 1: return None
+    x = int(np.clip(p * (w + soft) - soft / 2, 0, w - 1)); col = np.nonzero(rgba[:, max(0, x - 3):x + 1, 3].max(1) > 60)[0]
+    y = float(col.mean()) if len(col) else h / 2
+    return (float(x), y)
+
+
 def marker_swipe(w, h, color, p, seed=5):
     """Highlighter swipe: rough-edged raster stroke growing left to right (noise mask, not a shape)."""
     rng = np.random.default_rng(seed)
@@ -140,6 +355,20 @@ def over(dst, src, x, y, alpha=1.0):
     s = src[y0 - y:y1 - y, x0 - x:x1 - x]; a = s[..., 3:4] / 255 * alpha
     d = dst[y0:y1, x0:x1].astype(np.float32); dst[y0:y1, x0:x1] = (d * (1 - a) + s[..., :3] * a).astype(np.uint8)
     return dst
+
+
+def accent_from(img, fallback='#2B2B2B'):
+    """An accent colour taken from a picture's own fills (its most common clearly-coloured hue), so the title or
+    highlighter matches the content instead of a fixed palette. img: path, PIL image or RGBA array."""
+    a = np.array(Image.open(img).convert('RGBA') if isinstance(img, str) else (img.convert('RGBA') if isinstance(img, Image.Image) else img)).astype(np.float32)
+    px = a[a[..., 3] > 200][:, :3]
+    if not len(px): return hexc(fallback)
+    hsv = cv2.cvtColor(px[None].astype(np.uint8), cv2.COLOR_RGB2HSV)[0]
+    ok = (hsv[:, 1] > 70) & (hsv[:, 2] > 60) & (hsv[:, 2] < 235)
+    if ok.sum() < 50: return hexc(fallback)
+    hist = np.bincount(hsv[ok, 0] // 6, minlength=31); b = int(np.argmax(hist))
+    sel = px[ok][(hsv[ok, 0] // 6) == b]; c = np.median(sel, 0)
+    return (int(c[0]), int(c[1]), int(c[2]), 255)
 
 
 def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -184,3 +413,111 @@ def encode(frames_iter, out, W, H, fps=30, audio=None):
     pr = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for fr in frames_iter: pr.stdin.write(fr.tobytes())
     pr.stdin.close(); pr.wait(); return out
+
+
+# ---------- drawing hand (photographic PNG that holds the pen; opt-in, on by default only in packs with "hand") ----------
+HANDS = json.load(open(f'{HERE}/hands/hands.json'))
+
+
+class Hand:
+    """A real photographed hand holding a marker / chalk / pen. Its tool tip is pinned to the drawing tip every
+    frame (the tip never leaves the line); only the hand around it moves: a slow natural wobble and a small lean
+    that lags behind the stroke direction, both rotations ABOUT the tip. Soft drop shadow on the board.
+    Use HandPath to enter from off-frame before a draw, glide between draws and exit after."""
+    def __init__(self, kind='marker', scale=.62, shadow=.30, seed=0):
+        J = HANDS[kind]; self.kind = kind
+        self.img = np.array(Image.open(f'{HERE}/hands/{J["file"]}').convert('RGBA')).astype(np.float32)
+        self.tip0 = np.array(J['tip'], np.float32); self.arm = math.radians(J.get('arm_angle_deg', 32))
+        self.scale = scale; self.shadow = shadow; self.seed = seed
+
+    def matrix(self, tip, t, lean=0.0, lift=0.0):
+        """2x3 affine: hand image -> frame, with the tool tip landing exactly on `tip`."""
+        ang = 1.4 * math.sin(t * 1.9 + self.seed) + .7 * math.sin(t * 4.7 + 2 * self.seed) + lean
+        s = self.scale * (1 + lift)
+        M = cv2.getRotationMatrix2D((float(self.tip0[0]), float(self.tip0[1])), ang, s)
+        M[:, 2] += np.array(tip, np.float64) - self.tip0
+        return M
+
+    def tip_in_frame(self, tip, t, lean=0.0, lift=0.0):
+        M = self.matrix(tip, t, lean, lift); return M @ np.array([self.tip0[0], self.tip0[1], 1.0])
+
+    def draw(self, dst, tip, t, lean=0.0, lift=0.0, alpha=1.0):
+        H, W = dst.shape[:2]; M = self.matrix(tip, t, lean, lift)
+        hand = cv2.warpAffine(self.img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        a = hand[..., 3:4] / 255 * alpha
+        if self.shadow > 0:   # soft shadow offset down-right, grows when the hand lifts
+            off = (14 + 40 * lift) * self.scale / .62
+            Ms = M.copy(); Ms[:, 2] += (off, off * 1.2)                  # shifted copy, no wrap-around
+            sh = cv2.warpAffine(self.img[..., 3], Ms, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+            sh = cv2.GaussianBlur(sh, (0, 0), 9 + 20 * lift)[..., None] / 255 * self.shadow * alpha
+            d = dst.astype(np.float32) * (1 - sh * .85)
+        else:
+            d = dst.astype(np.float32)
+        dst[:] = np.clip(d * (1 - a) + hand[..., :3] * a, 0, 255).astype(np.uint8)
+        return dst
+
+    def offscreen(self, tip, W, H):
+        """Where the hand rests out of frame: back along its own forearm."""
+        d = max(W, H) * 1.1; return (tip[0] + math.cos(self.arm) * d, tip[1] + math.sin(self.arm) * d)
+
+
+class HandPath:
+    """Moves one Hand across a list of draws: segments = [(t0, t1, tip_fn)], tip_fn(t) -> frame (x, y) or None.
+    In a segment the tip is pinned to tip_fn. Gaps shorter than `glide` are a lifted glide to the next start;
+    longer gaps (and before the first / after the last) the hand exits and re-enters from off-frame."""
+    def __init__(self, hand, segments, enter=.6, exit=.5, glide=1.2):
+        self.h = hand; self.seg = sorted(segments, key=lambda s: s[0]); self.enter = enter; self.exit = exit; self.glide = glide
+        self._ends = {}
+
+    def _at(self, i, t):
+        t0, t1, fn = self.seg[i]
+        for k in range(40):   # tip may be None for a moment (between strokes): hold the nearest known point
+            for tt in (t - k / 60, t + k / 60):
+                if t0 <= tt <= t1:
+                    p = fn(tt)
+                    if p is not None: return p
+        return None
+
+    def _start(self, i): return self._at(i, self.seg[i][0] + 1e-4)
+    def _end(self, i): return self._at(i, self.seg[i][1] - 1e-4)
+
+    def state(self, t, W, H):
+        """(tip, lean, lift) or None when the hand is out of frame."""
+        for i, (t0, t1, fn) in enumerate(self.seg):
+            if t0 <= t <= t1:
+                p = self._at(i, t)
+                if p is None: return None
+                q = self._at(i, max(t0, t - .08)) or p
+                vx = p[0] - q[0]; lean = float(np.clip(-vx * .06, -4, 4))   # body lags the stroke
+                return p, lean, 0.0
+        for i in range(len(self.seg)):
+            t0 = self.seg[i][0]; prev = self.seg[i - 1][1] if i else -1e9
+            if prev < t < t0:
+                a = self._start(i)
+                if a is None: return None
+                if i and t0 - prev <= self.glide:              # lifted glide between two draws
+                    b = self._end(i - 1) or a; u = ease((t - prev) / (t0 - prev))
+                    return (b[0] + (a[0] - b[0]) * u, b[1] + (a[1] - b[1]) * u), 0.0, .05 * math.sin(math.pi * u)
+                if i and t < prev + self.exit:
+                    pass
+                elif t >= t0 - self.enter:                     # enter from off-frame
+                    o = self.h.offscreen(a, W, H); u = ease((t - (t0 - self.enter)) / self.enter)
+                    return (o[0] + (a[0] - o[0]) * u, o[1] + (a[1] - o[1]) * u), 0.0, .06 * (1 - u)
+        for i, (t0, t1, fn) in enumerate(self.seg):            # exit after a draw
+            nxt = self.seg[i + 1][0] if i + 1 < len(self.seg) else 1e9
+            if t1 < t <= t1 + self.exit and not (nxt - t1 <= self.glide):
+                b = self._end(i)
+                if b is None: return None
+                o = self.h.offscreen(b, W, H); u = ease((t - t1) / self.exit)
+                return (b[0] + (o[0] - b[0]) * u, b[1] + (o[1] - b[1]) * u), 0.0, .06 * u
+        return None
+
+    def draw(self, dst, t):
+        st = self.state(t, dst.shape[1], dst.shape[0])
+        if st is not None: self.h.draw(dst, st[0], t, lean=st[1], lift=st[2])
+        return dst
+
+
+def hand_for(S, **kw):
+    """The pack's drawing hand (style.json "hand": "marker" | "chalk" | "pen"), or None for packs without one."""
+    k = S.get('hand'); return Hand(k, **kw) if k in HANDS else None

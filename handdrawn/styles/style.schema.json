@@ -440,6 +440,49 @@
           "description": "caption outline, or \"none\" (default ink)"
         }
       }
+    },
+    "board": {
+      "type": "string",
+      "enum": [
+        "whiteboard",
+        "chalk",
+        "image"
+      ],
+      "description": "handdrawn/hd.py paper(): board look. whiteboard = light grey board with studio vignette; chalk = slate with chalk dust and eraser swipes; image = the boardImage texture. Omit for the classic paper."
+    },
+    "boardImage": {
+      "type": "string",
+      "description": "board texture for board=image, ./x.jpg = pack folder"
+    },
+    "hand": {
+      "type": "string",
+      "enum": [
+        "marker",
+        "chalk",
+        "pen"
+      ],
+      "description": "photographic drawing hand that rides the draw-on tip (handdrawn/hands/). Omit = no hand."
+    },
+    "inkMode": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "pen",
+        "light",
+        "alpha"
+      ],
+      "description": "what DrawOn traces as ink: dark line art (default), light chalk lines, or every opaque pixel"
+    },
+    "sceneAccents": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "optional per-scene accent colours"
+    },
+    "_colorNote": {
+      "type": "string",
+      "description": "free note"
     }
   },
   "additionalProperties": false
