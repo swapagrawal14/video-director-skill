@@ -201,7 +201,10 @@ def check(shot, size=(900, 1100), pal_min=0.55, pal_drop=0.08, scale_tol=0.18, k
     unit = ref_h / mh                                # model-sheet px -> canvas px
     mpal = _palette(model)
     rep, regen, prev_sil = [], [], None
-    for f in doc['frames']:
+    items = list(doc['frames']) + [dict(f, file=f['mh_file'], label=f['label'] + '_mh') for f in doc['frames'] if f.get('mh_file')]
+    for f in items:
+        if f['label'].endswith('_mh'):
+            prev_sil = None                          # a moving hold is compared to nothing but the model
         p = os.path.join(shot, f['file'])
         if not os.path.exists(p):
             regen.append({'i': f['i'], 'why': 'missing'}); continue
@@ -270,6 +273,12 @@ class Flipbook:
             self.starts.append(acc); acc += f['hold']
         self.total = acc  # in 24 fps frames
         self.tween_missing = tween_missing
+        # moving holds: a second drawing of the same pose (weight shift / head tilt) swapped in on long holds
+        self.mh = {}
+        for i, f in enumerate(self.frames):
+            q = os.path.join(shot, 'clean', os.path.basename(f.get('mh_file', '')))
+            if f.get('mh_file') and os.path.exists(q):
+                self.mh[i] = Image.open(q).convert('RGBA')
 
     @property
     def duration(self):
@@ -281,11 +290,92 @@ class Flipbook:
         i = max(j for j, s in enumerate(self.starts) if s <= k)
         return i
 
+    def _mh_on(self, t, i):
+        if i not in self.mh:
+            return False
+        k = int(t * FPS * self.speed); k = k % self.total if self.loop else min(k, self.total - 1)
+        return ((k - self.starts[i]) // MH_SWAP) % 2 == 1
+
     def at(self, t):
-        return self.ims[self.index(t)]
+        i = self.index(t)
+        return self.mh[i] if self._mh_on(t, i) else self.ims[i]
 
     def drawing_id(self, t):
-        return f"fb:{os.path.basename(self.shot)}:{self.frames[self.index(t)]['label']}"
+        i = self.index(t)
+        return f"fb:{os.path.basename(self.shot)}:{self.frames[i]['label']}" + (':mh' if self._mh_on(t, i) else '')
+
+
+# ---------- talking flipbook: lip-sync mouths on drawn poses ----------
+
+def face_anchors(shot, mouth_xy, eyes_xy=None, ref=0, box=140, search=220, min_score=0.55):
+    """Find the mouth (and eyes) in every clean drawing by template-matching a patch from drawing `ref`.
+    mouth_xy/eyes_xy are CANVAS px in that drawing. Writes <shot>/face.json; drawings below min_score
+    (head turned away, face hidden) keep their own drawn mouth and are listed under 'skip'."""
+    d = json.load(open(os.path.join(shot, 'flipbook.json')))
+    ld = lambda f: np.asarray(Image.open(os.path.join(shot, 'clean', os.path.basename(f['file']))).convert('RGBA'))
+    def gray(a):
+        g = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2GRAY).astype(np.float32)
+        return np.where(a[..., 3] > 128, g, 255.0).astype(np.float32)
+    r = gray(ld(d['frames'][ref])); hb = box // 2
+    pts = {'mouth': mouth_xy, 'eyes': eyes_xy}
+    out = {'ref': ref, 'drawings': [], 'skip': []}
+    for f in d['frames']:
+        g = gray(ld(f)); row = {'label': f['label']}
+        for k, xy in pts.items():
+            if xy is None:
+                continue
+            x, y = int(xy[0]), int(xy[1])
+            tpl = r[max(0, y - hb):y + hb, max(0, x - hb):x + hb]
+            x0, y0 = max(0, x - hb - search), max(0, y - hb - search)
+            win = g[y0:y + hb + search, x0:x + hb + search]
+            if win.shape[0] < tpl.shape[0] or win.shape[1] < tpl.shape[1]:
+                row[k] = None; continue
+            res = cv2.matchTemplate(win, tpl, cv2.TM_CCOEFF_NORMED); _, sc, _, loc = cv2.minMaxLoc(res)
+            row[k] = [x0 + loc[0] + (x - max(0, x - hb)), y0 + loc[1] + (y - max(0, y - hb))] if sc >= min_score else None
+            row[k + '_score'] = round(float(sc), 3)
+        if row.get('mouth') is None:
+            out['skip'].append(f['label'])
+        out['drawings'].append(row)
+    json.dump(out, open(os.path.join(shot, 'face.json'), 'w'), indent=1)
+    return out
+
+
+class TalkingFlipbook(Flipbook):
+    """Flipbook + acting.Face/PhonemeFace: the body acts with drawn poses, the mouth follows the VO.
+    face: an acting.Face (mouth patches drawn at the model's scale; mouth_scale rescales them)."""
+
+    def __init__(self, shot, face, mouth_scale=1.0, **kw):
+        super().__init__(shot, **kw)
+        p = os.path.join(shot, 'face.json')
+        if not os.path.exists(p):
+            raise FileNotFoundError('run face_anchors(shot, mouth_xy) first')
+        self.anc = json.load(open(p))['drawings']; self.face = face; self.ms = mouth_scale
+
+    def at(self, t):
+        i = self.index(t); im = super().at(t).copy(); a = self.anc[i]
+        if a.get('mouth'):
+            self.face.draw(im, t, a['mouth'], a.get('eyes'), scale=self.ms)
+        return im
+
+    def viseme(self, t):
+        return self.face.viseme(t) if self.anc[self.index(t)].get('mouth') else None
+
+
+# ---------- long holds -> moving holds ----------
+MH_SWAP = 18      # 24 fps frames: swap to the moving-hold drawing every 0.75 s, so no drawing shows > 1.5 s
+
+def moving_holds(shot, max_hold=1.5):
+    """For every drawing held longer than max_hold s, add an 'mh' drawing prompt (same pose, one tiny acting change)
+    to flipbook.json. Generate raw/<i>_<label>_mh.png as an EDIT of that drawing, run check, and Flipbook swaps it in."""
+    pth = os.path.join(shot, 'flipbook.json'); d = json.load(open(pth)); added = []
+    for f in d['frames']:
+        if f['hold'] / FPS > max_hold and not f.get('mh_file'):
+            f['mh_file'] = f['file'].replace('.png', '_mh.png')
+            f['mh_prompt'] = (f"{STYLE} Character: {d.get('character', '')}. EXACTLY the same drawing as the reference, same size and "
+                              "feet position; change ONE small thing only: weight shifts to one leg, head tilts a little, eyebrows lift.")
+            f['mh_refs'] = [f['file']]; added.append(f['label'])
+    json.dump(d, open(pth, 'w'), indent=1)
+    return added
 
 
 # ---------- walk: stride lock (no ice skating) ----------
@@ -394,6 +484,7 @@ if __name__ == '__main__':
     sp = ap.add_subparsers(dest='cmd', required=True)
     a = sp.add_parser('plan'); a.add_argument('--char', required=True); a.add_argument('--action', choices=sorted(ACTIONS), required=True); a.add_argument('--out', required=True)
     c = sp.add_parser('check'); c.add_argument('shot')
+    h = sp.add_parser('holds'); h.add_argument('shot'); h.add_argument('--max-hold', type=float, default=1.5)
     w = sp.add_parser('stride'); w.add_argument('shot'); w.add_argument('--facing', default='left', choices=['left', 'right'])
     v = sp.add_parser('preview'); v.add_argument('shot'); v.add_argument('out'); v.add_argument('--bg')
     g = ap.parse_args()
@@ -406,6 +497,9 @@ if __name__ == '__main__':
             print(f"REGEN frame {x['i']}: {x['why']}")
         print('FLIPBOOK CHECK ' + ('PASS' if r['pass'] else 'FAIL') + f" ({r['ok']}/{r['drawings']} drawings ok)")
         sys.exit(0 if r['pass'] else 1)
+    elif g.cmd == 'holds':
+        a = moving_holds(g.shot, g.max_hold)
+        print(('moving-hold drawings to generate for: ' + ', '.join(a)) if a else 'no hold longer than %.1f s' % g.max_hold)
     elif g.cmd == 'stride':
         r = stride_chart(g.shot, g.facing)
         print(f"stride {r['stride_px']} px per cycle, per drawing {r['travel_per_drawing']}" + (f"; notes: {r['notes']}" if r['notes'] else ''))

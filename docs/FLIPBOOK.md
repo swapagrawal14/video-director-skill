@@ -45,3 +45,17 @@ A wave keeps the legs still on purpose. For a walk, draw an IN-PLACE cycle and l
    `time_to_cover(px)` tells you how long a walk to a mark takes. Never slide a walk drawing with a tween.
 Demo: 8 real image-model drawings, planted shoe held within ~10 canvas px per stance, `motion_qa --check` PASSED.
 Uneven travel between drawings is correct: it follows the drawings, not a constant speed.
+
+## Talking poses: lip-sync on drawn poses (`face_anchors`, `TalkingFlipbook`)
+The body acts with flipbook drawings; the mouth follows the VO (`acting.PhonemeFace` with Cartesia phoneme timestamps).
+1. Draw the mouth set once (rest, a, e, o, m, f) as small patches cut from the model, skin included, so each covers the drawn mouth.
+2. `face_anchors(shot, mouth_xy=(x, y), eyes_xy=(x, y))`: give the mouth point in drawing 0 (canvas px); every other drawing
+   is template-matched, so the mouth rides the head when it tilts or bobs. Drawings where the face is turned or hidden
+   (score < 0.55) are listed under `skip` and keep their own drawn mouth.
+3. `TalkingFlipbook(shot, PhonemeFace(mouths, phon, eyes_closed=...))` plays like `Flipbook`; `viseme(t)` feeds `MotionLog`
+   so `motion_qa` counts a talking hold correctly.
+
+## Long holds -> moving holds (`flipbook.py holds <shot>`)
+`motion_qa` fails any drawing shown > 1.5 s (the ZMC video had four). `holds` adds an `mh_prompt` for each long hold:
+the same drawing with ONE tiny acting change (weight shift, head tilt, brows). Generate `raw/<i>_<label>_mh.png` as an
+edit of that drawing, run `check`, and the player swaps it in every 0.75 s, so the hold breathes and never freezes.
