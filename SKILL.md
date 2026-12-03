@@ -11,7 +11,7 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 > slideshow and FAILS** (`motion_qa.py --check` camera-only gate), however good the still looks. Before any asset,
 > read `docs/ANIMATION_METHODS.md`, pick a method per shot (frame_by_frame, posepack, cutout, state_edits,
 > object_cutouts...) and write `animation_plan.json` (`scripts/anim_plan.py` must PASS). Hero characters acting = **flipbook**: a new image-model drawing per pose, 8-12 per second on twos, each an
-> edit of the model sheet (`motion2d/flipbook.py`, `docs/FLIPBOOK.md`; `flipbook.py check` must PASS). Cut-out puppets
+> edit of the model sheet (`motion2d/flipbook.py`, `docs/FLIPBOOK.md`; `flipbook.py check` must PASS). Walks = `flipbook.py stride` + `FlipWalk` on a floor path (`motion2d/floor.py preview` must say FLOOR OK); talking poses = `TalkingFlipbook` + `PhonemeFace`; holds > 1.5 s = `flipbook.py holds` (moving-hold drawing). Cut-out puppets
 > (background characters, cheap holds only): `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
 > SHIPPABLE; never mux and deliver with plain ffmpeg.
 
