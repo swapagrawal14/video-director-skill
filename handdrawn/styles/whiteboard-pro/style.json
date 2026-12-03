@@ -1,0 +1,65 @@
+{
+  "$schema": "../style.schema.json",
+  "name": "whiteboard-pro",
+  "label": "Whiteboard Pro",
+  "kicker": "Explained",
+  "colors": {
+    "bg": "#ECECEC",
+    "paper": "#ECECEC",
+    "ink": "#1A1A1A",
+    "accent": "#2B2B2B",
+    "accent2": "#FFFFFF",
+    "sun": "none",
+    "textOnBg": "#1A1A1A",
+    "mark": "#D6D6D6",
+    "underline": "#1A1A1A",
+    "highlightText": "#1A1A1A"
+  },
+  "fonts": {
+    "title": {
+      "family": "Patrick Hand",
+      "weight": 400,
+      "src": "fonts/PatrickHand-400-normal.woff2",
+      "fallback": "cursive",
+      "scale": 1.0
+    },
+    "body": {
+      "family": "Patrick Hand",
+      "weight": 400,
+      "src": "fonts/PatrickHand-400-normal.woff2",
+      "fallback": "cursive",
+      "scale": 1.0
+    },
+    "caption": {
+      "family": "Permanent Marker",
+      "weight": 400,
+      "src": "fonts/PermanentMarker-400-normal.woff2",
+      "fallback": "cursive",
+      "scale": 0.8
+    }
+  },
+  "accents": "rough",
+  "sparkles": false,
+  "decorations": [],
+  "board": "whiteboard",
+  "hand": "marker",
+  "inkMode": "dark",
+  "imageStylePrompt": "Professional whiteboard-animation illustration, bold clean black ink outlines of even thickness with a slightly hand-drawn line quality, every shape closed by an outline, flat solid fills in the natural colours that suit the subject, no gradients, no shading, no texture, plain pure white background, single centered subject with empty space around it, no text, no letters, no numbers, no watermark.",
+  "voice": {
+    "name": "en-US-AndrewNeural",
+    "rate": "+0%"
+  },
+  "endCard": {
+    "name": "Your Name",
+    "handle": "@yourhandle",
+    "channel": "Your Channel",
+    "cta": "Follow for more!"
+  },
+  "captions": {
+    "highlightColor": "#2B2B2B",
+    "case": "upper",
+    "color": "#FFFFFF",
+    "stroke": "#1A1A1A"
+  },
+  "_colorNote": "No fixed palette: pictures keep their own natural colours; take an accent from the content with hd.accent_from(png). accent/mark here are neutral UI fallbacks."
+}

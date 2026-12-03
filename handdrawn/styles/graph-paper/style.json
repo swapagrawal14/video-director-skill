@@ -1,0 +1,65 @@
+{
+  "$schema": "../style.schema.json",
+  "name": "graph-paper",
+  "label": "Graph Paper Notebook",
+  "kicker": "Notes",
+  "colors": {
+    "bg": "#F7F4EA",
+    "paper": "#F7F4EA",
+    "ink": "#1F2E6E",
+    "accent": "#F6D743",
+    "accent2": "#FFFFFF",
+    "sun": "none",
+    "textOnBg": "#1F2E6E",
+    "mark": "#FF8FB8",
+    "highlightText": "#1F2E6E"
+  },
+  "fonts": {
+    "title": {
+      "family": "Caveat",
+      "weight": 700,
+      "src": "fonts/Caveat-700-normal.woff2",
+      "fallback": "cursive",
+      "scale": 1.0
+    },
+    "body": {
+      "family": "Caveat",
+      "weight": 600,
+      "src": "fonts/Caveat-600-normal.woff2",
+      "fallback": "cursive",
+      "scale": 1.0
+    },
+    "caption": {
+      "family": "Patrick Hand",
+      "weight": 400,
+      "src": "fonts/PatrickHand-400-normal.woff2",
+      "fallback": "cursive",
+      "scale": 1.0
+    }
+  },
+  "accents": "rough",
+  "sparkles": false,
+  "decorations": [],
+  "board": "image",
+  "boardImage": "./board.jpg",
+  "hand": "pen",
+  "inkMode": "pen",
+  "imageStylePrompt": "Neat ballpoint pen sketch in a study notebook, clean confident dark blue pen outlines, light pen hatching, flat fills in the natural colours that suit the subject, plain pure white background, single centered subject, no grid lines, no text, no letters, no numbers, no watermark.",
+  "voice": {
+    "name": "en-US-AvaNeural",
+    "rate": "+0%"
+  },
+  "endCard": {
+    "name": "Your Name",
+    "handle": "@yourhandle",
+    "channel": "Your Channel",
+    "cta": "Save these notes!"
+  },
+  "captions": {
+    "highlightColor": "#F6D743",
+    "case": "none",
+    "color": "#1F2E6E",
+    "stroke": "none"
+  },
+  "_colorNote": "Pictures keep their own natural colours; accent is the yellow highlighter tool, not an image palette."
+}

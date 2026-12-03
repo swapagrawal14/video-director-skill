@@ -49,7 +49,7 @@
   },
   "accents": "rough",
   "decorations": [],
-  "imageStylePrompt": "Chalk drawing on a dark green school chalkboard, white and pale yellow chalk lines with soft dusty texture and smudges, simple diagram-like classroom illustration, hand-drawn, no text, no letters, no numbers, no watermark.",
+  "imageStylePrompt": "Chalk drawing on a plain flat dark green school chalkboard, bold clean white chalk outlines with soft dusty texture, a few flat pale-yellow and pale-blue chalk fills, simple diagram-like classroom illustration, the board around the subject is empty and even, no text, no letters, no numbers, no watermark.",
   "voice": {
     "name": "en-US-GuyNeural",
     "rate": "+0%"
@@ -67,5 +67,8 @@
     "case": "none",
     "color": "#F4F1E6",
     "stroke": "#132A1F"
-  }
+  },
+  "board": "chalk",
+  "hand": "chalk",
+  "inkMode": "light"
 }
