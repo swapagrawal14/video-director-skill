@@ -143,10 +143,10 @@ Presets inside built-in engines:
 | `examples/flipbook_walk` | `motion2d` | Flipbook walk demo: an in-place 8-drawing walk cycle (image-model drawings) walking across a room, body moved by the measured stride so the planted shoe... | `docs/img/flipbook-walk.gif` |
 | `examples/limb-salvage-zackd` | `motion2d` | Limb salvage surgery: Zack D look, image frames + pose packs (9:16, Hinglish) | - |
 | `examples/painted-duet` | `template` | चाय में नमक: painted duet (16 s, 9:16, Hindi) | `docs/img/painted-duet.gif` |
-| `examples/powercut-cartoon` | `motion2d/cartoon` | 2 AM Power Cut (pastel cartoon, 9:16, 12 s, no VO) | `docs/img/powercut-cartoon.gif`<br>`examples/powercut-cartoon/2AM_Power_Cut.mp4` |
+| `examples/powercut-cartoon` | `motion2d/cartoon` | 2 AM Power Cut (pastel cartoon, 9:16, 12 s, no VO) | `docs/img/powercut-cartoon.gif` |
 | `examples/screencast-mobile` | `screencast` | Phone par Wikipedia kaise chalayein? | `docs/img/screencast.gif` |
 | `examples/screencast-wiki` | `screencast` | Wikipedia ko Hindi mein kaise padhein? | `docs/img/screencast.gif` |
-| `examples/swap-creations-intro` | `motion2d/logo_intro` | Example: Swap Creations — logo intro (9:16, 15 s) | `docs/img/swap-creations-intro.gif`<br>`examples/swap-creations-intro/swap-creations-intro.mp4` |
+| `examples/swap-creations-intro` | `motion2d/logo_intro` | Example: Swap Creations — logo intro (9:16, 15 s) | `docs/img/swap-creations-intro.gif` |
 | `examples/truck-sting` | `motion2d/doodle` | ZIPZOOM truck sting (hand-drawn finish demo) | `docs/img/truck-sting.gif` |
 | `examples/zmc-fractures-zackd` | `motion2d` | ZMC fractures & management: Zack D look, acting host + real films (9:16, Hinglish, 89.6 s) | `docs/img/zmc-fractures.gif`<br>`examples/zmc-fractures-zackd/stills/storyboard_strip.jpg` |
 | `handdrawn/examples/chai-doodle` | `handdrawn` | Demo: 9 s hand-drawn reel in any style pack. python3 render.py [style] [out.mp4] Title writes on + marker swipe, kettle and kulhad draw themselves with the... | - |

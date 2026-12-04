@@ -33,6 +33,21 @@ MEDIA_EXT = ('.gif', '.mp4', '.jpg', '.jpeg', '.png', '.webp')
 TEXT_EXT = ('.md', '.py', '.json', '.html', '.sh', '.js')
 
 
+def _ignored(p):
+    import fnmatch
+    pats = getattr(_ignored, 'pats', None)
+    if pats is None:
+        pats = []
+        gi = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.gitignore')
+        if os.path.isfile(gi):
+            for line in open(gi, encoding='utf-8'):
+                line = line.strip()
+                if line and not line.startswith('#') and not line.endswith('/') and '/' not in line:
+                    pats.append(line)
+        _ignored.pats = pats
+    return any(fnmatch.fnmatch(os.path.basename(p), pat) for pat in pats)
+
+
 def rel(p):
     return os.path.relpath(p, ROOT).replace(os.sep, '/')
 
@@ -300,6 +315,8 @@ def examples(media):
             for dp, dns, fns in os.walk(d):
                 dns[:] = [x for x in dns if not x.startswith(('_', '.')) and x != 'node_modules']
                 for f in fns:
+                    if _ignored(os.path.join(dp, f)):
+                        continue  # git-ignored renders (e.g. *.mp4) differ per machine
                     files.append(os.path.join(dp, f))
                     if f.endswith(TEXT_EXT) and os.path.getsize(os.path.join(dp, f)) < 400_000:
                         try:
