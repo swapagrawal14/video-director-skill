@@ -89,6 +89,7 @@ ask first, they cost credits), (4) **three.js `template/` only when the person e
 models / three.js, or no image generator is available.** A Zack D or "3D style" reference never means three.js.
 If unsure, ask one line: "Image frames in this style (default) ya real three.js 3D?"
 Worked example: `examples/limb-salvage-zackd/` (9:16 Hinglish patient-education reel, Zack D look, pose packs).
+Camera and editing on raster plates (still image frames, not 3D): 2.5D depth camera over one painted set, whip cuts, expression timing, shot sizes/angles -> [`docs/CAMERA.md`](docs/CAMERA.md).
 
 ## Fresh look every video (anti-clone, hard gate, all engines)
 - **Examples are a quality bar, never a template.** Match `examples/braces-tutorial`'s polish, never its wooden bench,

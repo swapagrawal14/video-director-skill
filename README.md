@@ -174,6 +174,7 @@ Docs: [docs/SCREENCAST.md](docs/SCREENCAST.md) · [docs/HANDDRAWN.md](docs/HANDD
 | 💬 **Captions people actually read** | Word-by-word TikTok-pop or karaoke captions, safe-zone aware for Shorts/Reels, plus SRT. |
 | 🔊 **Sound that hits** | Ducking, anti-click fades, SFX bus, silence windows before scares, two-pass loudness to **-14 LUFS / -3 dBTP** (headroom so it stays clean after AAC). |
 | 👻 **A horror toolkit** | Procedural drones, heartbeats, risers and stingers, plus a scare-structure guide (hook, false calm, vacuum, hit). |
+| 🎬 **Camera and cutting** | `motion2d/depthcam.py` flies a 2.5D camera through one painted set (dolly, crane, orbit, drone) with depth parallax (best with a depth model or painted depth map); whip-pan cuts, snappy expression swaps, jaw drops, and shot-grammar lint (size/angle/reaction). See [docs/CAMERA.md](docs/CAMERA.md). |
 | 🎨 **Film look** | Generated LUTs (horror, teal-orange, warm, bleach), grain, vignette, chromatic aberration, letterbox. |
 | 📱 **Every platform** | YouTube 16:9, Shorts/Reels 9:16 (native, crop or blur-fill), square, 4:5. |
 | ✅ **Quality gates** | Lint before render (hook timing, pacing, VO speed) and QA after (black/frozen frames, loudness, clipping, colour range, caption overlap). |

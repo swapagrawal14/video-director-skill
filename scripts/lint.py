@@ -4,6 +4,8 @@ Checks: hook (first VO/text within 1 s, first scene <=10 s), scene length (3-25 
 subtitle chunk length (<=90 chars), dead air (scene with no VO and no 'secs'/'shot'), outro credit present,
 >=3 chapters >=10 s for videos over 60 s, numbers written as digits inside 'vo' (TTS mispronounces), missing VO files,
 genre-specific bans from docs/STYLES.md (e.g. horror without silence-before-stinger, promo without CTA), no SVG.
+Shot grammar (docs/CAMERA.md, WARN only, only when a scene sets "angle"/"size"/"reaction"): same angle + size on
+consecutive scenes, reaction shots < 1 in 4 scenes (>= 4 scenes), unknown angle/size values.
 Anti-clone checks (docs/FRESH_LOOK.md; every video gets its own look, examples are a quality bar, never a template):
   (a) project.json needs a filled "look" block {set, palette[3-5 hex], character, type, captions, camera, signature,
       title_motion, captions_preset, step_style?, captions_position?, reuse_reason?}; any "CHANGE ME" left in "look"
@@ -41,6 +43,31 @@ for i, s in enumerate(S):
     for c in (s.get('sub') or '').split('|'):
         if len(c.strip()) > 90: E.append(f's{i:02d}: subtitle chunk {len(c.strip())} chars (>90): "{c.strip()[:40]}..."')
     if not vo and not s.get('secs') and s.get('type') not in ('title', 'end'): W.append(f's{i:02d}: no vo and no secs; dead air (default 4 s)')
+# ---------------- shot grammar (docs/CAMERA.md): optional per-scene "angle", "size", "reaction"; WARNINGS only --------
+SHOT_SIZES = ('ECU', 'CU', 'MCU', 'MS', 'WS', 'EWS')
+SHOT_ANGLES = ('eye', 'high', 'low', 'dutch', 'ots', 'pov', 'top')
+_ANGLE_ALIAS = {'eye-level': 'eye', 'eye_level': 'eye', 'eyelevel': 'eye', 'over-the-shoulder': 'ots',
+                'over_the_shoulder': 'ots', 'birds-eye': 'top', 'overhead': 'top', 'top-down': 'top'}
+def _shot(s):
+    a, z = s.get('angle'), s.get('size')
+    a = _ANGLE_ALIAS.get(str(a).strip().lower(), str(a).strip().lower()) if a not in (None, '') else None
+    z = str(z).strip().upper() if z not in (None, '') else None
+    return a, z
+_grammar = any(k in s for s in S for k in ('angle', 'size', 'reaction'))
+if _grammar:
+    for i, s in enumerate(S):
+        a, z = _shot(s)
+        if a is not None and a not in SHOT_ANGLES:
+            W.append(f's{i:02d}: unknown angle "{s.get("angle")}"; use one of {", ".join(SHOT_ANGLES)} (docs/CAMERA.md)')
+        if z is not None and z not in SHOT_SIZES:
+            W.append(f's{i:02d}: unknown size "{s.get("size")}"; use one of {", ".join(SHOT_SIZES)} (docs/CAMERA.md)')
+        if i and a is not None and z is not None and (a, z) == _shot(S[i - 1]):
+            W.append(f's{i:02d}: same angle + size as s{i-1:02d} ({a}, {z}); change the size or the angle on every cut '
+                     '(jump cut otherwise) - docs/CAMERA.md')
+    _nreact = sum(1 for s in S if s.get('reaction') is True)
+    if len(S) >= 4 and _nreact * 4 < len(S):
+        W.append(f'shot grammar: {_nreact} reaction shot(s) in {len(S)} scenes; aim for about 1 in 4 '
+                 '(cut to the listener / the face that reacts) - docs/CAMERA.md')
 if P.get('burn_captions') and any(x.get('sub') for x in S):
     E.append('burn_captions is set but scenes also have "sub": the two caption layers overlap. Clear "sub" (keep text in "cap"/"vo") or drop burn_captions')
 last = json.dumps(S[-1]).lower() if S else ''

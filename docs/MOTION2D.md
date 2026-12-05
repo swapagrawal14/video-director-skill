@@ -8,6 +8,8 @@ author: Dr. Swapnil Agrawal
 
 > **Agents:** start with [AGENTS.md](AGENTS.md) (prerequisites, what to ask first, step-by-step pipeline, **QA gates**, rules). This file is the craft playbook.
 
+> **Camera, cuts and faces:** 2.5D depth camera over one painted set (`depthcam.py`), whip transitions (`transitions.py`), expression timing + jaw drop (`faces.py`) and shot grammar: [CAMERA.md](CAMERA.md).
+
 ## The one rule
 **Things move, not text boxes.** A slideshow with a static background and text plates popping up is NOT motion graphics.
 In every shot something physical must be *doing the action the voiceover describes*: the brush paints, the gel squeezes out, the drop falls and splats, the clock hand spins, the tray flips and seats. Text is a small supporting label, never the star.
