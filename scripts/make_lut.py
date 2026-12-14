@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate a 33^3 .cube LUT procedurally (no downloads, no licence issues).
-Usage: python3 scripts/make_lut.py horror.cube horror|teal_orange|warm|bleach"""
+Usage: python3 scripts/make_lut.py horror.cube horror|teal_orange|warm|bleach|ps2"""
 import sys, colorsys
 out, look = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'horror')
 N = 33
@@ -24,6 +24,12 @@ def grade(r, g, b):
     elif look == 'bleach':    # bleach bypass
         s = 0.35; r, g, b = [l + (c - l) * s for c in (r, g, b)]
         r, g, b = [scurve(c, 1.35) for c in (r, g, b)]
+    elif look == 'ps2':       # 2003 pre-rendered FMV: muted, slightly desaturated, lifted blacks, soft contrast,
+        s = 0.78                # faint green-cyan in the shadows, warm creamy highlights (docs/PS2_SKIT.md)
+        r, g, b = [l + (c - l) * s for c in (r, g, b)]
+        sh = (1 - l) ** 2; hi = l ** 2
+        r += 0.03 * hi - 0.01 * sh; g += 0.015 * hi + 0.012 * sh; b += -0.02 * hi + 0.02 * sh
+        r, g, b = [0.035 + scurve(c, 0.92) * 0.94 for c in (r, g, b)]
     return clamp(r), clamp(g), clamp(b)
 with open(out, 'w') as f:
     f.write(f'TITLE "{look}"\nLUT_3D_SIZE {N}\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 1 1 1\n')

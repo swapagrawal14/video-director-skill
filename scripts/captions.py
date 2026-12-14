@@ -5,7 +5,8 @@ words.json: [{"word":"Hello","start":0.00,"end":0.34}, ...]  (faster-whisper / s
 
 There is NO default look: every video picks its own caption preset (docs/FRESH_LOOK.md). Choose with
   --preset NAME          one of: pop-word karaoke-sweep lower-third-ticker marker-highlight outline-bold
-                         typewriter-reveal stacked-bounce minimal-serif chalk-hand pill   (--list prints them)
+                         typewriter-reveal stacked-bounce minimal-serif chalk-hand pill ransom-note roaming-punch
+                         ps2   (--list prints them)
   --project DIR          reads look.captions_preset, look.palette and look.captions_position from DIR/project.json
   --style pop|karaoke    the original yellow/white Baloo look, byte-for-byte unchanged (legacy; --style NAME also
                          accepts a preset name)
@@ -147,8 +148,36 @@ SPEC = {
     'pill':               dict(font='Baloo 2', k=0.72, bold=0, pos='bottom', col=2, mw=7, upper=False),
     'ransom-note':        dict(font='Fredoka', k=0.95, bold=1, pos='center', col=2, mw=3, upper=True),
     'roaming-punch':      dict(font='Fredoka', k=0.95, bold=1, pos='center', col=2, mw=4, upper=True),
+    'ps2':                dict(font='Baloo 2', k=0.80, bold=1, pos='bottom', col=2, mw=12, upper=False),
 }
 assert set(SPEC) == set(CAPTION_PRESETS)
+
+
+# ps2: a word the script marks as shouted (*SLOW* or [SLOW], also *the slow lane*) is shown in CAPS
+SHOUT = re.compile(r'\*([^*]+)\*|\[([^\]]+)\]')
+PS2_YELLOW = '#FFD400'
+
+
+def shout_caps(text, scale=110):
+    """'The *slow* lane?!' -> 'The {\\fscx110\\fscy110}SLOW{\\fscx100\\fscy100} lane?!' (ASS). Devanagari has no case,
+    so the marked word is also drawn a little bigger to read as shouted. scale=100 gives plain CAPS."""
+    def rep(m):
+        w = (m.group(1) or m.group(2)).upper()
+        return w if scale == 100 else f'{{\\fscx{scale}\\fscy{scale}}}{w}{{\\fscx100\\fscy100}}'
+    return SHOUT.sub(rep, text)
+
+
+def shot_groups(W):
+    """ps2: one caption per shot. Words carrying a "shot" key (scripts/ps2_skit.py captions) group by it; otherwise
+    fall back to sentence grouping (up to 12 words, break on . ? ! and long pauses)."""
+    W = [dict(w, word=w['word'].strip()) for w in W if w['word'].strip()]
+    if W and all('shot' in w for w in W):
+        out = []
+        for w in W:
+            if out and out[-1][0]['shot'] == w['shot']: out[-1].append(w)
+            else: out.append([w])
+        return out
+    return None
 
 
 def place(pos, col, w, h):
@@ -169,7 +198,7 @@ def build(name, W, a, R, pos):
     if a.active: A = '#' + a.active.lstrip('#')
     if a.idle: L = '#' + a.idle.lstrip('#')
     txt = lambda x: x['word'].upper() if up else x['word']
-    groups = group_words(W, a.max_words or S['mw'], a.max_gap, skip_empty=True)
+    groups = (shot_groups(W) if name == 'ps2' else None) or group_words(W, a.max_words or S['mw'], a.max_gap, skip_empty=True)
 
     def sty(prim, sec, outc, back, bold, spacing, angle, bstyle, outline, shadow):
         return (f"Style: {name},{font},{fs},{prim},{sec},{outc},{back},{bold},0,0,0,100,100,{spacing},{angle},"
@@ -273,6 +302,16 @@ def build(name, W, a, R, pos):
         style = sty('&H00FFFFFF', '&H00FFFFFF', bgr(D, 0x60), bgr(D, 0x60), 0, 0, 0, 3, pad, 0)
         for gi, g in enumerate(groups):
             dlg(g[0]['start'], gend(gi, g), "{\\fad(200,200)}" + ' '.join(txt(x) for x in g))
+    elif name == 'ps2':
+        # fixed format look (docs/PS2_SKIT.md): yellow bold, thick black outline, no box, bottom centre in the Shorts safe
+        # zone, the WHOLE line for the whole shot, hard on/off on the cut (no fades, no karaoke). --idle overrides the yellow.
+        Y = '#' + a.idle.lstrip('#') if a.idle else PS2_YELLOW
+        style = sty(bgr(Y), bgr(Y), '&H00000000', '&H99000000', 1, 0, 0, 1, max(5, fs // 10), 2)
+        for gi, g in enumerate(groups):
+            st = g[0].get('cap_start', g[0]['start']); en = g[-1].get('cap_end', gend(gi, g))
+            if gi + 1 < len(groups): en = min(en, groups[gi + 1][0].get('cap_start', groups[gi + 1][0]['start']))
+            line = ' '.join(x['word'] for x in g)
+            dlg(st, en, shout_caps(line.upper() if up else line))
     elif name in ('ransom-note', 'roaming-punch'):
         import random
         rnd = random.Random(7)
