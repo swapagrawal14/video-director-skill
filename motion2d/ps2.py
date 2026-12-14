@@ -210,6 +210,7 @@ def head_move(im, head_box, dy_px, rot_deg):
     crop = im.crop((X0, Y0, X1, Y1))
     piv = ((x0 + x1) / 2 - X0, y1 - Y0)
     moved = crop.rotate(rot_deg, resample=Image.BICUBIC, center=piv, translate=(0, dy_px))
+    base = crop.copy(); base.alpha_composite(moved); moved = base     # rotated corners are transparent: never paste them as black
     bw, bh = crop.size
     mask = _soft_ellipse((bw, bh), (pad * 0.5, pad * 0.5, bw - pad * 0.5, bh + pad), max(1, pad * 0.5))
     out = im.copy(); out.paste(moved, (X0, Y0), mask)
