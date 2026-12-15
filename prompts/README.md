@@ -25,6 +25,15 @@ Then ask for anything. The engines are starting points, so mix, stretch and inve
 - "Create a new painted mascot for my channel (a chai cup with a moustache), give it five poses and use it to host a 30 s intro."
 - "A cute 1-minute bedtime story about a lost star, painted style, soft narration."
 
+## PS2-cutscene comedy skits (`scripts/ps2_skit.py` + `motion2d/ps2.py`, playbook `docs/PS2_SKIT.md`)
+A recurring original cast (deadpan straight man, two loud friends, one unbothered wildcard), one situation, 14-18 hard
+cuts, yellow subtitles, 60 s, 1080x1920. Situations: autobahn, airport security, drive-thru, gym, job interview, IKEA,
+wedding speech, parent-teacher meeting, self-checkout, hotel check-in, speeding ticket, haunted house, car dealership,
+fancy restaurant, jury duty, dentist, moving day, camping, bank, the straight man babysits.
+- "Make me a PS2-cutscene skit series: invent my own 4-person cast, then a 60 s skit about airport security."
+- "Next episode with the same cast: the straight man's first day at the gym. Use my Cartesia voices."
+- "Ek PS2 style skit banao, Hinglish, dentist ke waiting room mein; free voices chalega."
+
 ## Promos and social
 - "30 s product promo for my app: hook in the first second, three feature beats, end card with the download link."
 - "Kinetic typography reel of this quote, bold condensed type, beat-synced cuts."

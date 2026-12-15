@@ -156,6 +156,7 @@ Try: *"a 9:16 Hindi horror short about a hostel lift that stops at a floor that 
 | `handdrawn/` (swap-studio style packs) | Hand-drawn / whiteboard reels: pen draw-on of line art, line boil, write-on titles, marker swipes, karaoke captions, end cards, in 7 style packs. Raster only | `python3 handdrawn/examples/chai-doodle/render.py chalkboard out.mp4` |
 | `screencast/` (new) | Tutorial reels: a real browser recording on a tilted, taped card, with auto-zoom to each click, an eased cursor, marker circles and STEP chips. A painted talking host switches gesture poses every beat. Camera push-ins, whip/rip/zoom-blur cuts, contrasting backgrounds that swap each beat, scramble captions (Hindi too), procedural SFX on every cut and click, pop-in word stickers, blur for private info. Assets are a starter kit; agents generate new ones per video | `python3 -m screencast all examples/screencast-wiki out.mp4` |
 | `vidliboom/` (from vid-liboom) | One script in, a whole cartoon episode out: scene planner, pose-pack characters, shader skies, music, subtitles | `python3 -m vidliboom examples/episode/bablu_mausam.md -o episode.mp4 --format vertical` |
+| `motion2d/ps2.py` PS2 skit kit (new) | 60-second comedy skits that look like a 2003 PlayStation 2 cutscene: your own recurring 4-person cast (deadpan straight man who says "Mm.", two panicking friends, one unbothered wildcard), 14-18 hard-cut shots, one line each, yellow subtitles with the shouted word in CAPS, slowed + reverbed music bed. Image-model stills animated with a PS2 jaw flap, blinks and stiff head snaps; one Cartesia voice per character (Edge free fallback). `check` machine-checks the skit rules | `python3 scripts/ps2_skit.py plan examples/ps2-skit-dentist/skit.md -o projects/dentist` ([docs/PS2_SKIT.md](docs/PS2_SKIT.md)) |
 
 <p align="center"><img src="docs/img/whiteboard-pro.gif" alt="Whiteboard-pro demo: a real hand draws the outline, then colours it in" width="480"><br><sub>whiteboard-pro: photographic hand, outline first, then colour-in · <a href="handdrawn/examples/whiteboard-pro/">Source</a></sub></p>
 
@@ -193,6 +194,7 @@ Docs: [docs/SCREENCAST.md](docs/SCREENCAST.md) · [docs/HANDDRAWN.md](docs/HANDD
 | 📖 **Storybook** | Warm, painterly scenes and narration | Fables, kids' stories |
 | 🔤 **Kinetic Type** | Big type, motion graphics, beat-synced | Quotes, listicles, reels |
 | 📊 **Data Story** | Animated charts and maps | Stats, finance, history |
+| 🎮 **PS2 Cutscene Skit** | A 2003 PlayStation 2 cutscene: low-poly glossy characters, stiff jaw flap, yellow subtitles, hard cuts | 60 s comedy skits with a recurring cast ([docs/PS2_SKIT.md](docs/PS2_SKIT.md)) |
 
 Full recipes in [`docs/STYLES.md`](docs/STYLES.md).
 

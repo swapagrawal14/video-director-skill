@@ -78,6 +78,7 @@ names. Fonts ship in `fonts/` (Baloo 2, Fredoka, Caveat, DejaVu Serif, DejaVu Sa
 | `pill` | white text in a dark box (template / braces default) | series reuse, accessibility-first CC look | anything new paired with `card-rise` |
 | `ransom-note` | every letter cut from a different "magazine": mixed fonts, paper boxes, colours, small tilts; lines alternate upper/lower middle | hooks, punch words, myth-busting, comedy, thrillers, "breaking news" beats | long clinical sentences, calm/medical-serious, horror |
 | `roaming-punch` | each line lands in a new spot (left / right / top / centre, tilted), longest word big in the accent colour | reels with a talking host (text dodges the face), energetic explainers | slow documentary, lower-third tutorials |
+| `ps2` | PS2 cutscene subtitle: Baloo 2 bold, yellow `#FFD400`, thick black outline, no box; the WHOLE line for the whole shot, hard on/off on the cut, the `*shouted*` word in CAPS (bottom, Shorts-safe) | PS2 skits (`docs/PS2_SKIT.md`, pair with title_motion `none`), game-cutscene parodies, dubbed-dialogue reels | word-by-word narration, anything that needs a palette-driven look (it is a fixed format colour; `--idle` overrides) |
 
 **Mix them.** A video does not need one caption look start to finish: e.g. `ransom-note` for the hook line, `roaming-punch` for the body, `minimal-serif` for an emotional beat. Render one `.ass` per section (cut `words.json` by time) and burn them all.
 
@@ -96,5 +97,6 @@ Colour override: `--active RRGGBB` (accent) / `--idle RRGGBB` (text). `--upper`,
 | Hand-drawn / chalk / folk | `draw-on` + `chalk-hand` |
 | Cartoon episode | `letter-bounce` + `pop-word`; `none` + `karaoke-sweep` |
 | Screencast | `typewriter` + `lower-third-ticker` |
+| PS2 cutscene skit | `none` + `ps2`; a fixed series look, so set `look.reuse_reason` (`ps2_skit.py plan` does) |
 
 Credit: Dr. Swapnil Agrawal

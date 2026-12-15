@@ -16,6 +16,7 @@ Machine-readable copy: `engines.json`. Built-in engines live in this repo; the r
 | `motion2d/` doodle preset | flat 2D motion-doodle reels: logo stings, rubber-hose line-art, pastel cel loops, beat-synced, seamless | `docs/MOTION_DOODLE.md` |
 | `motion2d/cartoon.py` cartoon kit | cartoon scenes/episodes in ANY art style: style packs or style read from a reference, beat-sheet acting, light gags, glow eyes, prop rigs, tiny-planet/parallax | `docs/CARTOON.md` |
 | `motion2d/logo_intro.py` | logo intros from ANY client logo: auto-splits the raster logo into parts and builds it with pops, letter bounces, sparkles, tagline, SFX | `docs/LOGO_INTRO.md` |
+| `motion2d/ps2.py` PS2 skit kit | PS2-2003-cutscene comedy skits: recurring original 4-person cast, image-model stills animated with jaw flap, blinks, stiff head snaps, low-res + bloom finish, hard cuts, yellow ps2 subtitles | `scripts/ps2_skit.py`, `docs/PS2_SKIT.md` |
 | `handdrawn/` | whiteboard pen draw-on reels, talking painted host | `docs/HANDDRAWN.md` |
 | `screencast/` | browser recording on a tilted card + gesturing host | `python3 -m screencast all <proj>` |
 | `vidliboom/` | dialogue cartoon episode from script.md | `python3 -m vidliboom script.md -o out.mp4` |
@@ -60,6 +61,7 @@ logos-timeline-video-agent and video-makers-system-prompts (prompt packs for oth
 | procedure / lab tutorial, 2D look | motion2d / vid-shark bench demo | rigpop-forge host + motion2d |
 | procedure in 3D | template/ | |
 | talking character reel, dialogue | rigpop-agents | vidliboom, rigpop-motion |
+| PS2-cutscene comedy skit (recurring cast, deadpan straight man, yellow subs) | `motion2d/ps2.py` via `scripts/ps2_skit.py` (`docs/PS2_SKIT.md`) | vidliboom, rigpop-agents |
 | full story episode | vid-liboom | rigpop-motion |
 | whiteboard / revision notes | handdrawn/ | swap-studio, swap-draws, chalkline |
 | app / website tutorial | screencast/ | |

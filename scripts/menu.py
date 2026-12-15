@@ -288,6 +288,8 @@ def detect_engine(path, name, blob):
         return 'motion2d/cartoon'
     if re.search(r'logo_intro', blob):
         return 'motion2d/logo_intro'
+    if re.search(r'"engine":\s*"motion2d/ps2\.py"', blob):
+        return 'motion2d/ps2'
     if re.search(r'^\s*from doodle import', blob, re.M):
         return 'motion2d/doodle'
     if re.search(r'^## Scene:', blob, re.M) and re.search(r'^[A-Z]+ \[[a-z]+\]:', blob, re.M):

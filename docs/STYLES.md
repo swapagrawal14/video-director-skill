@@ -53,6 +53,21 @@ Pick one. Each recipe sets camera language, pacing, overlays, music and type. Re
 - **Rules**: every number on screen comes from a cited source; show the source in small text on the card.
 - **Music**: `lofi` or `epic`.
 
+## 8. PS2 Cutscene Skit (60 s comedy skits, recurring cast) -> `docs/PS2_SKIT.md`
+- **Look**: a 2003 PlayStation 2 pre-rendered cutscene: low-poly characters with smooth shading, slightly glossy skin,
+  soft bloom, muted colours, slight edge aliasing. Raster stills from an image model (3 keys per shot), animated by
+  `motion2d/ps2.py` (exaggerated jaw flap, blinks, stiff head snaps), never image-to-video or three.js.
+- **Cast**: an ORIGINAL recurring 4-person cast (`cast.json`): deadpan straight man ("Mm." + a dry rule), two loud
+  panicking friends, one unbothered wildcard. Never copy another creator's characters.
+- **Camera**: locked-off cutscene framings (close-up, two-shot, medium, over-the-shoulder; at most 2 wides), a hard cut on
+  every line, no camera moves. ONE setting per skit.
+- **Story**: 14-18 shots, one 3-12 word line each, escalation, a callback near the end, cold ending by the straight man.
+  Title 3-6 words ending in "..." goes in the post caption (+ 1 emoji), not on screen.
+- **Type**: `title_motion: none` + `captions_preset: ps2` (yellow bold, black outline, shouted word in CAPS).
+- **Audio**: one Cartesia voice per character via env ids (Edge fallback voices), slowed + reverbed music bed very low.
+- **Helper**: `python3 scripts/ps2_skit.py check | plan | voices | anchors | sync | music | captions | render`.
+  Example: `examples/ps2-skit-dentist/`.
+
 ---
 
 ## Universal quality bar
@@ -73,3 +88,4 @@ Pick one. Each recipe sets camera language, pacing, overlays, music and type. Re
 | Storybook | `warm --grain 6` | `karaoke` | youtube |
 | Kinetic Type | none | the type IS the caption | shorts + portrait |
 | Data Story | `bleach --mix 0.4` | `karaoke` | youtube + square |
+| PS2 Cutscene Skit | baked by `motion2d/ps2.py` (outside footage: `ps2 --lowres 0.5 --bloom 0.35 --vignette 0.2`) | `ps2` | shorts (1080x1920) |
