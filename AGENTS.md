@@ -20,7 +20,7 @@ A summary ("This repo is a video skill with engines X, Y, Z...") is a FAIL. A co
 | 2 | `docs/MENU.md` (or run `python3 scripts/menu.py`) | The full options catalogue: video kinds -> engine -> styles/packs -> example. Regenerate with `python3 scripts/menu.py --md > docs/MENU.md` |
 | 3 | `engines.json` + `docs/ENGINES.md` | Every engine: built-in (`template/`, `motion2d/`, `motion2d/cartoon`, `handdrawn/`, `screencast/`, `vidliboom/`) and fetched-on-demand repos (vid-shark, rigpop family, clipcast, rigpop-ink...), which are paid, routing table |
 | 4 | `docs/INTAKE.md` | The 13 treatments to offer before any asset, the example menu message (Hinglish), what happens after the pick, how to match a style reference |
-| 5 | `docs/STYLES.md` | 7 genre recipes (Pixar Clinic, Blueprint Tech, Cinematic Horror, Product Hero, Storybook, Kinetic Type, Data Story) |
+| 5 | `docs/STYLES.md` | 8 genre recipes (Pixar Clinic, Blueprint Tech, Cinematic Horror, Product Hero, Storybook, Kinetic Type, Data Story, PS2 Cutscene Skit) |
 | 6 | `docs/ARTSTYLES.md` | 10 cartoon art packs in `motion2d/cartoon.py` (pastel_outline, flat_no_outline, rubber_hose, anime_cel, chibi_sticker, crayon_kids, paper_cutout, watercolor_storybook, desi_gouache, dark_cartoon) + style read from a reference (`scripts/style_ref.py`) |
 | 7 | `docs/TEXT_STYLES.md` | Title motions, caption presets, step styles; good pairs per genre; the braces-example pair lint rejects |
 | 8 | `handdrawn/styles/README.md` | Whiteboard/board packs: whiteboard-pro, chalkboard (greenboard), graph-paper, whiteboard-multi, minimal-mono, anime-pastel, newspaper-retro, neon-tech, swap-edu / swap-ai (Swapnil's own brands only) |
@@ -60,7 +60,7 @@ before your first reply; don't make the person wait on setup to hear from you.
   with a drawing hand, talking host), `screencast/` (browser recording on a card + gesturing host),
   `vidliboom/` (dialogue cartoon episode from script.md), plus the fetched engines in `engines.json` and which
   of them are **paid** (claymation-style-videos, zack-d-style-animation-workflow: ask first).
-- [ ] I know the **style options**: 7 genre recipes, 10 cartoon art packs (or a style read from her reference),
+- [ ] I know the **style options**: 8 genre recipes, 10 cartoon art packs (or a style read from her reference),
   the handdrawn board packs and 11 hands, the caption presets and title motions.
 - [ ] I know the **hard rules**:
   - **RULE 0:** animate like a studio, never a slideshow (one still + camera moves FAILS); `animation_plan.json`
