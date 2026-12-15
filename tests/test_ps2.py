@@ -159,3 +159,18 @@ def test_render_skit_smoke_writes_motion_json(tmp_path):
     assert len({r[4] for r in talk}) >= 2                          # lips move
     pngs = ps2.render_skit(str(tmp_path), placeholder=True, stills_at=[0.5, 1.5])
     assert all(Image.open(p).size == (180, 320) for p in pngs)
+
+
+def test_long_line_keeps_jabbing_between_last_keys(tmp_path):
+    (tmp_path / "project.json").write_text("{}")
+    sc = {"shot": 1, "speaker": "A", "cap": "Mm. That is the rule here, every single day.", "vo": "x"}
+    ts = {"t": 0.0, "d": 5.0, "off": 0.45, "vo": 4.2}
+    s = ps2.Shot(str(tmp_path), 0, sc, ts, (90, 160), placeholder=True)
+    seq = [s.track(t)[0] for t in [x / 12 for x in range(60)]]
+    after = seq[seq.index(sc.get("stills", s.keys)[2]):]
+    assert seq[0].endswith("_a.png") and {k[-5] for k in after} == {"b", "c"}       # c <-> b emphasis after landing
+    runs, cur = [], 1
+    for x, y in zip(after, after[1:]):
+        if x == y: cur += 1
+        else: runs.append(cur); cur = 1
+    assert max(runs + [cur]) / 12 <= 1.6                                              # after landing: no hold past ~1.5 s

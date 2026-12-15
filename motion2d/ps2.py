@@ -293,9 +293,25 @@ class Shot:
             if len(beats) == 1:
                 t_on = self.vo_t0 + (self._word_time(on) if on else 0.35 * max(0.4, self.vo_d))
                 beats = [(0.0, rest), (max(ts['t'], t_on - 0.12), g)]
+            beats = [b for b in beats if b[0] < 1e5]
+            beats += self._emphasis(beats[1][0] + g.dur if len(beats) > 1 else None, keys, ts)
             self.track = acting_track(beats)
         else:
             self.track = acting_track([(0.0, rest)])
+
+    def _emphasis(self, t_land, keys, ts, every=1.1, tail=0.35):
+        """After the action lands, the held pose keeps jabbing on the stressed words: it snaps between the last two keys
+        (c <-> b) on the next word start at least `every` s later, until `tail` s before the cut. PS2 cutscene acting
+        (and the freeze / camera-only gates: a long line never sits on one drawing with only the jaw moving)."""
+        if t_land is None: return []
+        out, t, hold, te = [], t_land, len(keys[:5]) - 1, ts['t'] + ts['d'] - tail
+        starts = sorted(w['start'] for w in self.words)
+        while True:
+            nxt = next((x for x in starts if x >= t + every), t + every)
+            if nxt > te: break
+            hold = hold - 1 if hold == len(keys[:5]) - 1 else hold + 1
+            out.append((nxt, keys[hold])); t = nxt
+        return out
 
     def _word_time(self, word):
         text = self.sc.get('vo') or self.sc.get('cap') or ''
