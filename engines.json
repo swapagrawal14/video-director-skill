@@ -5,7 +5,10 @@
   "handdrawn": "whiteboard draw-on reels",
   "screencast": "browser recording + host",
   "vidliboom": "dialogue cartoon episode",
-  "motion2d/cartoon": "cartoon scenes and episodes in any art style (style packs, style_ref.py, beat sheet, lighting, prop rigs, tiny planet)"
+  "motion2d/cartoon": "cartoon scenes and episodes in any art style (style packs, style_ref.py, beat sheet, lighting, prop rigs, tiny planet)",
+  "motion2d/collage": "retro collage reels (paper sheets per beat, torn photo cut-outs, kinetic type, Win98 pop-up, counters, grain + VHS)",
+  "motion2d/papercraft": "paper-craft stop motion (layered cardstock, cast shadows, pop-up builds, paper hand, push-through)",
+  "motion2d/flathand": "flat-hands step videos (cartoon hand does each step, typewriter labels, badges, page scroll)"
  },
  "fetch": {
   "vid-shark": {

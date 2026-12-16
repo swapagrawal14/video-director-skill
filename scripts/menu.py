@@ -290,6 +290,9 @@ def detect_engine(path, name, blob):
         return 'motion2d/logo_intro'
     if re.search(r'"engine":\s*"motion2d/ps2\.py"', blob):
         return 'motion2d/ps2'
+    for kit in ('collage', 'papercraft', 'flathand'):
+        if re.search(r'^\s*from %s import' % kit, blob, re.M):
+            return 'motion2d/' + kit
     if re.search(r'^\s*from doodle import', blob, re.M):
         return 'motion2d/doodle'
     if re.search(r'^## Scene:', blob, re.M) and re.search(r'^[A-Z]+ \[[a-z]+\]:', blob, re.M):
@@ -347,8 +350,17 @@ def examples(media):
 
 
 # ---------------------------------------------------------------- kinds
+KIT_PACKS = {  # kits with their own look: list their presets, not the cartoon art packs
+    'motion2d/collage': 'kinetic: drop, blur-in, zoom-down, mask-up, stack, slide-mask, type; sheets: grid, paper, ruled, sky',
+    'motion2d/papercraft': 'pieces: paperify (image cut-outs), wavy strip, rounded, ellipse, star, cloud, porous masks',
+    'motion2d/flathand': 'hand verbs: reach, carry, press, circles, saw, pour, squeeze, tap, crack, point',
+}
+
+
 def packs_for(main, by, art, hd_styles, caps):
     base = main.split('/')[0]
+    if main in KIT_PACKS:
+        return [KIT_PACKS[main]]
     if base == 'motion2d':
         return ['art: ' + ', '.join(a['name'] for a in art)]
     if main == 'handdrawn':
@@ -366,7 +378,7 @@ def examples_for(main, exs, media, limit=3):
     exs = ranked
     exact = [x for x in exs if x['engine'] == main]
     base = main.split('/')[0]
-    if len(exact) < limit:
+    if len(exact) < limit and main not in KIT_PACKS:
         exact += [x for x in exs if x['engine'] != main and x['engine'].split('/')[0] == base][:limit - len(exact)]
     ex = exact[:limit]
     show = [s for x in ex for s in x['showcase'] if s.endswith('.gif')]

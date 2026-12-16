@@ -68,6 +68,24 @@ Pick one. Each recipe sets camera language, pacing, overlays, music and type. Re
 - **Helper**: `python3 scripts/ps2_skit.py check | plan | voices | anchors | sync | music | captions | render`.
   Example: `examples/ps2-skit-dentist/`.
 
+## 9. Retro Collage (myth-busters, listicles, recaps, hooks)
+- **Look**: a new paper sheet on every beat (grid, cardstock, ledger, sky photo, black), torn photo cut-outs with paper borders, extruded caps that drop / blur in / zoom down, Win98 pop-up, 7-segment counter, icon tiles, grain + VHS.
+- **Pacing**: hard cut about every 2 s on the VO, flash stutters on the biggest cuts, constant slow push-in on every sheet.
+- **Kit**: `motion2d/collage.py` + `textures.py`; read `docs/COLLAGE.md`; demo `examples/collage-toothbrush-lies/`.
+- **Music**: `lofi` or `upbeat`. The kinetic type is the caption.
+
+## 10. Paper-Craft Stop Motion (procedures as a story, time passing, calm explainers)
+- **Look**: layered cardstock diorama, one top-left key light, cast shadows that grow with depth, glowing cut-out windows, a paper hand that places pieces.
+- **Pacing**: ~12–17 drawings a second with per-piece jitter, back-to-front pop-up builds, one push-through a frame into the next scene.
+- **Kit**: `motion2d/papercraft.py` + `handrig.py`; read `docs/PAPERCRAFT.md`; demo `examples/papercraft-implant/`.
+- **Music**: `calm`. Paper tags label the parts.
+
+## 11. Flat Hands (how-to in N steps, recipes, product care)
+- **Look**: soft flat pastel ground, flat props, a solid-colour cartoon hand (arm off the frame edge) doing every step, typewriter labels, number badges.
+- **Pacing**: snappy (~24 drawings a second at 2–3 frame holds in motion), props overshoot in, the page scrolls to the next step instead of cutting.
+- **Kit**: `motion2d/flathand.py` + `handrig.py`; read `docs/FLAT_HANDS.md`; demo `examples/flathands-brushing/`.
+- **Music**: `upbeat`.
+
 ---
 
 ## Universal quality bar
@@ -89,3 +107,6 @@ Pick one. Each recipe sets camera language, pacing, overlays, music and type. Re
 | Kinetic Type | none | the type IS the caption | shorts + portrait |
 | Data Story | `bleach --mix 0.4` | `karaoke` | youtube + square |
 | PS2 Cutscene Skit | baked by `motion2d/ps2.py` (outside footage: `ps2 --lowres 0.5 --bloom 0.35 --vignette 0.2`) | `ps2` | shorts (1080x1920) |
+| Retro Collage | none (AnalogFinish is the grade) | the type IS the caption | shorts + portrait |
+| Paper-Craft | none or `warm --mix 0.3` | paper tags, no burned captions | shorts + portrait |
+| Flat Hands | none | typewriter labels | shorts + portrait |
