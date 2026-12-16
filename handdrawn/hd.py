@@ -596,3 +596,16 @@ def hand_for(S, hand=None, seed=None, **kw):
     if seed is None: seed = S.get('handSeed', 0)
     ok = k in HANDS or str(k).startswith('random') or (str(k).lower().endswith('.png') and os.path.exists(k))
     return Hand(k, seed=seed, **kw) if ok else None
+
+
+# ---------- talking host (Rigpop Talk method; docs/CHARACTERS.md "Talking characters") ----------
+def host(pack='dentist', **kw):
+    """A talking host for any handdrawn video: hosts/talker.Talker. pack = a hosts/ name, a pack dir or a talker.Pack.
+    Draw with h.draw(frame_uint8, t, x, y_bottom) and log with h.mark(log, frame, 'host', info). Pose, mouth and blink
+    are one image with one sub-pixel transform: never paste face patches separately with over()."""
+    import sys as _s
+    _hd = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hosts')
+    if _hd not in _s.path: _s.path.insert(0, _hd)
+    from talker import Talker
+    if isinstance(pack, str) and not os.path.isdir(pack): pack = os.path.join(_hd, pack)
+    return Talker(pack, **kw)

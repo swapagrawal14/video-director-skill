@@ -162,10 +162,11 @@ def test_render_skit_smoke_writes_motion_json(tmp_path):
 
 
 def test_long_line_keeps_jabbing_between_last_keys(tmp_path):
+    """LEGACY acting (acting='legacy'): a -> b -> c then c <-> b emphasis jabs."""
     (tmp_path / "project.json").write_text("{}")
     sc = {"shot": 1, "speaker": "A", "cap": "Mm. That is the rule here, every single day.", "vo": "x"}
     ts = {"t": 0.0, "d": 5.0, "off": 0.45, "vo": 4.2}
-    s = ps2.Shot(str(tmp_path), 0, sc, ts, (90, 160), placeholder=True)
+    s = ps2.Shot(str(tmp_path), 0, sc, ts, (90, 160), placeholder=True, acting="legacy")
     seq = [s.track(t)[0] for t in [x / 12 for x in range(60)]]
     after = seq[seq.index(sc.get("stills", s.keys)[2]):]
     assert seq[0].endswith("_a.png") and {k[-5] for k in after} == {"b", "c"}       # c <-> b emphasis after landing
@@ -174,3 +175,39 @@ def test_long_line_keeps_jabbing_between_last_keys(tmp_path):
         if x == y: cur += 1
         else: runs.append(cur); cur = 1
     assert max(runs + [cur]) / 12 <= 1.6                                              # after landing: no hold past ~1.5 s
+
+
+def test_default_acting_is_hard_swap_hold_no_mid_key(tmp_path):
+    """Rigpop Talk default: a -> c (no mid key b) held 1.1-2.2 s, back to a; swaps never under 1 s apart."""
+    (tmp_path / "project.json").write_text("{}")
+    sc = {"shot": 1, "speaker": "A", "cap": "Mm. That is the rule here, every single day.", "vo": "x"}
+    ts = {"t": 0.0, "d": 8.0, "off": 0.45, "vo": 7.2}
+    s = ps2.Shot(str(tmp_path), 0, sc, ts, (90, 160), placeholder=True)
+    seq = [s.track(t)[0] for t in [x / 24 for x in range(8 * 24)]]
+    assert seq[0].endswith("_a.png") and not any(k.endswith("_b.png") for k in seq)
+    assert any(k.endswith("_c.png") for k in seq)
+    sw = [i for i in range(1, len(seq)) if seq[i] != seq[i - 1]]
+    assert all((b - a) / 24 >= 1.1 - 1e-6 for a, b in zip(sw, sw[1:]))
+    holds = [(b - a) / 24 for a, b in zip(sw, sw[1:]) if seq[a].endswith("_c.png")]
+    assert holds and all(1.1 - 0.05 <= h <= 2.2 + 0.05 for h in holds)
+
+
+def test_plate_life_is_smooth_and_registered():
+    """whole-still life: jaw flap painted first, then one transform; consecutive frames move sub-pixel, no border."""
+    im = _face().convert("RGBA")
+    a = np.asarray(ps2.plate_life(im, 1.00, 0.4)).astype(float)
+    b = np.asarray(ps2.plate_life(im, 1.0 + 1 / 24, 0.4)).astype(float)
+    assert a.shape == b.shape and a[..., 3].min() == 255                  # overscan + replicate: no transparent edge
+    assert np.abs(a - b).mean() < 3.0                                       # smooth: tiny change frame to frame
+
+
+def test_scene_host_pack_drawn_by_talker(tmp_path):
+    (tmp_path / "vo").mkdir(); _tone(tmp_path / "vo" / "s00.wav", 1.6)
+    (tmp_path / "vo" / "s00.words.json").write_text(json.dumps([{"w": "Namaste", "start": 0.0, "end": 0.5}, {"w": "doston", "start": 0.55, "end": 1.4}]))
+    P = {"width": 180, "height": 320, "fps": 12, "scenes": [{"shot": 1, "speaker": "Doc", "cap": "Namaste doston", "vo": "Namaste doston",
+         "host": {"pack": "hosts/dentist", "x": 0.5, "y": 1.0, "h": 0.7}}]}
+    T = {"fps": 12, "duration": 2.0, "frames": 24, "scenes": [{"t": 0.0, "d": 2.0, "off": 0.1, "vo": 1.6}]}
+    (tmp_path / "project.json").write_text(json.dumps(P)); (tmp_path / "timing.json").write_text(json.dumps(T))
+    ps2.render_skit(str(tmp_path), placeholder=True)
+    rows = json.load(open(tmp_path / "motion.json"))["chars"]["Doc"]
+    assert {r[1] for r in rows} >= {"shot01:wave"} and all(r[7]["host"] and r[7]["life"] and "bbox" in r[7] for r in rows)

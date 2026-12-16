@@ -6,8 +6,13 @@ framing (key a = talking, b/c = the one small action), animated here as a pure f
   jaw_flap      the PS2 lip flap: the chin is cut out under the mouth line and dropped by the mouth opening, a dark
                 mouth (with a teeth strip when wide) shows in the gap. Exaggerated on purpose, like a jaw bone.
   blink         eyelids painted from the sampled skin tone + a lash line, for 2-3 frames.
-  stiff_head    small stiff head bobs (voice loudness) and tilts that SNAP to a new angle every beat and hold.
-  head_move     applies that bob/tilt to the head box only (feathered), so the camera holds still.
+  plate_life    DEFAULT acting (Rigpop Talk method, docs/CHARACTERS.md): jaw flap + blink are painted into the still
+                first, then the WHOLE still gets one smooth sub-pixel transform per frame (breathe, slow sway,
+                loudness lift, tiny settle pop on a swap). The face can never slide against the head.
+  host overlay  scene "host": {"pack": "hosts/dentist", "x": .72, "y": 1.0, "h": .62} draws a host pack with
+                hosts/talker.Talker on top of the still (the still is then a background: no jaw flap on it).
+  stiff_head    LEGACY (acting="legacy"): head bobs on twos and tilts that SNAP every beat; head_move moves the
+                head box only (feathered). It shakes and can double the neck edge, so it is off by default.
   ps2_finish    the look: compose at low internal res, soft bloom, muted/slightly desaturated grade, mild glossy
                 highlights, light vignette, then nearest+bilinear upscale for slight edge aliasing.
   boxed_43      optional 4:3 picture inside 9:16 with a blurred fill.
@@ -27,11 +32,23 @@ import json
 import math
 import os
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import cv2
 from acting import Face, Gesture, MotionLog, PhonemeFace, acting_track, speech_beats
+
+_HOSTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hosts')
+if _HOSTS not in sys.path: sys.path.append(_HOSTS)
+from talker import GestureTrack, Talker  # noqa: E402
+
+ACTING = 'talker'          # default acting for every shot; 'legacy' = Gesture keys on twos + stiff head snaps
+
+# whole-plate life (Rigpop Talk drawChar amounts, halved: the still is the whole frame)
+PLATE_LIFE = dict(overscan=1.02, breathe=0.003, sway_deg=0.25, talk_rot_deg=0.4, talk_scale=0.008,
+                  lift=0.002, talk_lift=0.004, settle=0.1, pop=0.012)
 
 # ---------------------------------------------------------------- look
 LOOK = dict(internal_scale=0.5,   # compose at half the output size (540x960 for 1080x1920), upscale x2
@@ -199,6 +216,26 @@ def stiff_head(t, level=0.0, seed=0, beat=0.75, tilt=2.2, bob=0.010):
     return dy, rot
 
 
+def plate_life(im, t, level=0.0, since=10.0, phase=0.0, life=None):
+    """One smooth sub-pixel transform of the WHOLE still (already carrying its jaw flap + blink): breathe, slow sway
+    and a loudness lift about the bottom centre, a tiny squash pop for `settle` s after a pose swap. Continuous in t
+    (no twos, no random jitter). Overscan + edge replicate so no border ever shows."""
+    L = dict(PLATE_LIFE, **(life or {}))
+    a = np.asarray(im.convert('RGBA')); h, w = a.shape[:2]; tp = t + phase
+    sc = L['overscan'] * (1 + math.sin(tp * 2.1) * L['breathe'] + level * L['talk_scale'])
+    rot = math.radians(math.sin(tp * 1.3) * L['sway_deg'] + math.sin(tp * 7.3) * level * L['talk_rot_deg'])
+    lift = (math.sin(tp * 1.7) * L['lift'] + level * L['talk_lift']) * h
+    sx = sy = 1.0
+    if L['settle'] > 0 and 0 <= since < L['settle']:
+        e = (1 - since / L['settle']) ** 2; sy += L['pop'] * e; sx -= L['pop'] * 0.5 * e
+    c, s_ = math.cos(rot), math.sin(rot)
+    A = np.array([[c * sc * sx, -s_ * sc * sy], [s_ * sc * sx, c * sc * sy]])
+    piv = np.array([w / 2, h]); T = piv - np.array([0, lift]) - A @ piv
+    M = np.hstack([A, T[:, None]])
+    out = cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return Image.fromarray(out, 'RGBA')
+
+
 def head_move(im, head_box, dy_px, rot_deg):
     """Move only the head box: rotate about its bottom centre (the neck) and shift by dy_px, feathered edges."""
     if abs(dy_px) < 0.25 and abs(rot_deg) < 0.05: return im.copy()
@@ -253,8 +290,10 @@ def placeholder_still(size, label, key='a', tint=(120, 128, 140)):
 class Shot:
     """One line of the skit: stills (keys), anchors, voice timing, gesture track, face."""
 
-    def __init__(self, proj, i, scene, ts, frame_size, placeholder=False):
+    def __init__(self, proj, i, scene, ts, frame_size, placeholder=False, acting=None):
         self.i, self.sc, self.ts = i, scene, ts
+        self.mode = scene.get('acting') or acting or ACTING
+        self.info = {}
         self.n = scene.get('shot', i + 1); self.who = scene.get('speaker') or scene.get('character') or f'char{i}'
         self.size = frame_size
         keys = scene.get('stills') or [f'stills/shot{self.n:02d}_{k}.png' for k in 'abc']
@@ -284,9 +323,33 @@ class Shot:
         elif env is not None: self.face = Face({}, env=env, seed=i)
         else: self.face = Face({}, words=[{'w': w['w'], 's': w['start'], 'e': w['end']} for w in self.words], seed=i)
         self.face_local = phon is None and env is not None                    # envelope is indexed by VO-local time
-        # one small action per shot: keys a -> b -> c, landed on the action word (speech_beats) or at 35 % of the line
         rest = keys[0]
-        if len(keys) >= 3:
+        self.gt = None; self.host = None
+        hs = scene.get('host')
+        if hs and self.mode != 'legacy':                       # a host pack acts on top of the still (background)
+            pk = hs['pack'] if os.path.isabs(hs['pack']) else next((p for p in (os.path.join(proj, hs['pack']),
+                 os.path.join(os.path.dirname(_HOSTS), hs['pack'])) if os.path.isdir(p)), hs['pack'])
+            spk = [(self.vo_t0, self.vo_t0 + self.vo_d)] if self.vo_d else []
+            pw = json.load(open(os.path.join(pk, 'pack.json')))
+            ph0 = Image.open(os.path.join(pk, next(iter(pw['poses'].values())))).height
+            ph_abs = [dict(p, start=p['start'] + self.vo_t0, end=p['end'] + self.vo_t0) for p in phon] if phon else None
+            self.host = Talker(pk, scale=float(hs.get('h', 0.62)) * frame_size[1] / ph0, words=self.words or None, phonemes=ph_abs,
+                               env=None, speech=spk, seed=11 + i, end=ts['t'] + ts['d'] + 1, force=None)
+            self.host_xy = (float(hs.get('x', 0.72)) * frame_size[0], float(hs.get('y', 1.0)) * frame_size[1])
+            self.track = lambda t: (self.host.pose_at(t)[0], 0.0, None)
+        elif self.mode != 'legacy':
+            # Rigpop Talk: base -> pose -> base hard swap, landed on the action word, held 1.1-2.2 s, no mid key
+            pose = keys[-1] if len(keys) >= 2 else None
+            if pose and pose != rest:
+                on = (scene.get('on') or '').strip()
+                hit = [w['start'] for w in self.words if on and on.lower() in w['w'].lower()]
+                t_on = hit[0] if hit else self.vo_t0 + (self._word_time(on) if on else 0.35 * max(0.4, self.vo_d))
+                self.gt = GestureTrack(self.words, [pose], rest, lexicon={pose: [on]} if on else {}, fallback={pose: 1.0},
+                                       first=max(ts['t'], t_on - 0.12), intro_wave=False, seed=101 + i,
+                                       speech=[(self.vo_t0, self.vo_t0 + max(self.vo_d, 0.4))], end=ts['t'] + ts['d'] + 0.5)
+            self.track = (lambda t: (self.gt.at(t)[0], 0.0, None)) if self.gt else acting_track([(0.0, rest)])
+        # LEGACY one small action per shot: keys a -> b -> c, landed on the action word (speech_beats) or at 35 % of the line
+        elif len(keys) >= 3:
             g = Gesture(keys[:5], scene.get('action_times') or [2 / 12] * (len(keys[:5]) - 1))
             on = (scene.get('on') or '').strip()
             beats = speech_beats(self.words, {'act': g}, rest, lexicon={'act': [on]}, min_gap=1e9, lead=0.12, hold=1e6) if on and self.words else [(0.0, rest)]
@@ -323,17 +386,40 @@ class Shot:
         i = int((t - self.vo_t0) * 100)
         return float(self.env[i]) if 0 <= i < len(self.env) else 0.0
 
+    def level(self, t, smooth=0.06):
+        """voice loudness 0..1, averaged over +-smooth s so the life never jitters"""
+        if self.env is None: return 0.0
+        vals = []
+        for k in range(-6, 7):
+            i = int((t + k * smooth / 6 - self.vo_t0) * 100)
+            vals.append(float(self.env[i]) if 0 <= i < len(self.env) else 0.0)
+        return sum(vals) / len(vals)
+
     def frame(self, t):
-        """RGBA at internal size for absolute time t; also returns (drawing, viseme, talking)."""
-        drawing, _, _ = self.track(t)
+        """RGBA at internal size for absolute time t; also returns (drawing, viseme, talking). self.info holds the
+        MotionLog extras (host / life / bbox / face / swap)."""
         talking = self.vo_d > 0 and self.vo_t0 <= t <= self.vo_t0 + self.vo_d + 0.05
+        if self.host is not None:
+            bg = self.ims[self.keys[0]]
+            info = self.host.draw(bg, t, *self.host_xy); im = info.pop('image')
+            self.info = dict(host=True, life=True, bbox=info['bbox'], face=info['face'], swap=bool(info['swap']))
+            return im, info['pose'], (info['viseme'] if info['talk'] else 'rest'), info['talk']
+        drawing, _, _ = self.track(t)
         vis = (self.face.viseme(t - self.vo_t0) if self.face_local else self.face.viseme(t)) if talking else 'rest'
         im = self.ims[drawing]
         im = jaw_flap(im, self.A['mouth'], self.A['mouth_w'], OPEN.get(vis, 0.5))
         if self.face.blinking(t - self.ts['t'] + 0.3 * self.i):
             im = blink(im, self.A['eyes'], self.A['eye_dx'], self.A['eye_w'])
-        dy, rot = stiff_head(t - self.ts['t'], self.level(t), seed=self.i)
-        im = head_move(im, self.A['head'], dy * self.size[1], rot)
+        if self.mode == 'legacy':
+            dy, rot = stiff_head(t - self.ts['t'], self.level(t, 0), seed=self.i)
+            im = head_move(im, self.A['head'], dy * self.size[1], rot)
+            self.info = {}
+        else:
+            since = self.gt.at(t)[1] if self.gt else 10.0
+            im = plate_life(im, t - self.ts['t'], self.level(t), since, phase=1.7 * self.i,
+                            life=(self.sc.get('life') or None))
+            self.info = dict(host=True, life=True, face=[round(self.A['mouth'][0], 2), round(self.A['mouth'][1], 2)],
+                             swap=0 <= since < 0.5 / 24)
         return im, drawing, vis, talking
 
 
@@ -346,7 +432,7 @@ def _sizes(P):
     return (W, H), (int(W * s), int(H * s)), frame
 
 
-def render_skit(proj, out=None, fps=None, start=0, end=None, stills_at=None, placeholder=False, look=None, log=True):
+def render_skit(proj, out=None, fps=None, start=0, end=None, stills_at=None, placeholder=False, look=None, log=True, acting=None):
     """Render the skit. proj: dir with project.json (+ timing.json from build_timing.py, stills/, vo/, anchors.json).
     out: mp4 (default <proj>/video_only.mp4). stills_at: list of seconds -> PNGs in <proj>/shots/ instead of video.
     placeholder: grey plates for missing stills (animatic only, never deliver). Writes <proj>/motion.json."""
@@ -355,7 +441,8 @@ def render_skit(proj, out=None, fps=None, start=0, end=None, stills_at=None, pla
     fps = fps or int(T.get('fps', P.get('fps', 24)))
     (W, H), isz, frame = _sizes(P)
     L = dict(LOOK, **(P.get('ps2', {}).get('look') or {}), **(look or {}))
-    shots = [Shot(proj, i, s, ts, isz, placeholder) for i, (s, ts) in enumerate(zip(P['scenes'], T['scenes']))]
+    acting = acting or (P.get('ps2', {}) or {}).get('acting') or ACTING
+    shots = [Shot(proj, i, s, ts, isz, placeholder, acting=acting) for i, (s, ts) in enumerate(zip(P['scenes'], T['scenes']))]
     starts = [ts['t'] for ts in T['scenes']]
 
     def at(t):
@@ -380,7 +467,8 @@ def render_skit(proj, out=None, fps=None, start=0, end=None, stills_at=None, pla
     try:
         for f in range(f0, f1):
             i, fr, dr, vis, talking = at(f / fps)
-            ml.mark(f, shots[i].who, f'shot{shots[i].n:02d}:{os.path.basename(dr)}', 0, 0, vis if talking else None, talk=talking)
+            ml.mark(f, shots[i].who, f'shot{shots[i].n:02d}:{os.path.basename(dr)}', 0, 0, vis if talking else None, talk=talking,
+                    **shots[i].info)
             ff.stdin.write(fr.convert('RGB').tobytes())
     finally:
         ff.stdin.close(); ff.wait()

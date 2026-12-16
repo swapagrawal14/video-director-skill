@@ -2,9 +2,14 @@
 Usage: python3 render.py <start_frame> <end_frame> <out.mp4>   (render in 2 chunks, then concat + mux mix.wav)
        python3 render.py 0 0 <dir> <t1> <t2> ...                 (preview stills)
 Lip-sync: uses ./align.json (python3 ../../../scripts/align.py --project .) when it matches timeline.json, else loudness.
-       --lipsync align|loudness|auto (default auto; align = build align.json if missing/stale)"""
+       --lipsync align|loudness|auto (default auto; align = build align.json if missing/stale)
+       --legacy-host   old per-frame paste path (resized copies + rounded positions); default is hosts/talker.Talker:
+                       the face patches are composited in the character's canvas and the whole host gets ONE
+                       sub-pixel transform with Rigpop Talk life (docs/CHARACTERS.md "Talking characters")."""
 import sys, os, json, math
 if '--lipsync' in sys.argv: _i = sys.argv.index('--lipsync'); os.environ['VD_LIPSYNC'] = sys.argv[_i + 1]; del sys.argv[_i:_i + 2]
+LEGACY_HOST = '--legacy-host' in sys.argv or os.environ.get('VD_HOST') == 'legacy'
+if '--legacy-host' in sys.argv: sys.argv.remove('--legacy-host')
 PROJ = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from hd import *
@@ -29,9 +34,10 @@ def patch(n):
     ys, xs = np.nonzero(m[100:600, 200:700]); x0, x1, y0, y1 = xs.min() + 200 - 8, xs.max() + 200 + 8, ys.min() + 100 - 8, ys.max() + 100 + 8
     out = base.copy(); out.paste(v.crop((x0, y0, x1, y1)), (x0, y0)); return out
 def sc(im): return np.array(im.resize((int(im.width * CH_SCALE), int(im.height * CH_SCALE)), Image.LANCZOS)).astype(np.float32)
-CHAR = {'rest': sc(base), 'A': sc(patch('char_mA')), 'O': sc(patch('char_mO'))}
-blink_im = patch('char_blink')
-CHAR_BLINK = sc(blink_im)
+if LEGACY_HOST:
+    CHAR = {'rest': sc(base), 'A': sc(patch('char_mA')), 'O': sc(patch('char_mO'))}
+    blink_im = patch('char_blink')
+    CHAR_BLINK = sc(blink_im)
 
 def mouth_at(t):
     if LIP: return LIP[min(int(t * FPS), len(LIP) - 1)]
@@ -44,6 +50,14 @@ BLINKS = [1.7 + i * 3.3 + (i * 0.77 % 1.1) for i in range(20)]
 def blinking(t): return any(b <= t < b + .12 for b in BLINKS)
 
 def speaking(t): return any(s['start'] <= t <= s['end'] for s in SEG)
+
+if not LEGACY_HOST:   # Rigpop Talk method: one unit, one transform, smooth life (hosts/talker.py)
+    sys.path.insert(0, os.path.join(PROJ, '..', '..', '..', 'hosts')); from talker import Talker, Pack
+    _PK = Pack.from_edits(base, mouths={'A': load('char_mA'), 'O': load('char_mO')}, blink=load('char_blink'), region=(200, 100, 700, 600))
+    HOST = Talker(_PK, scale=CH_SCALE, visemes=mouth_at, speech=[(s['start'], s['end']) for s in SEG],
+                  env=MOUTH, env_fps=FPS, gestures=False, end=DUR + 1)
+    HOST.blinks = np.array(BLINKS); HOST.precompose()
+    CH_H = base.height * CH_SCALE
 
 # ---------- scene art ----------
 def fit(path, bw, bh):
@@ -89,6 +103,15 @@ def frame(t):
     else:  # last scene: big character centred handled below; draw a pen tick-mark row of label only
         pass
     # character
+    if not LEGACY_HOST:
+        hop = -max(0, math.sin(min(max(u, 0), .35) / .35 * math.pi)) * 14 if u < .35 and i > 0 else 0
+        big = i == len(SEG) - 1
+        g = 1 + .35 * ease(u / .6) if big else 1.0
+        cy = (770 if not big else 770 - 420 * ease(u / .6)) + hop
+        HOST.draw(f, t, W / 2, cy + CH_H * g, zoom=g)        # bottom centre; zoom = staged grow, same single transform
+        karaoke(f, [w for w in WORDS], t, {**S, 'colors': {**C, 'accent': acc['karaoke']}}, 700 if not big else 1180, size=52)
+        if t < .25: f[:] = (BG * (1 - t / .25) + f * (t / .25)).astype(np.uint8)
+        return f
     m = mouth_at(t) if speaking(t) else 'rest'
     ch = CHAR_BLINK if (blinking(t) and m == 'rest') else CHAR[m]
     breath = 1 + .008 * math.sin(t * 2 * math.pi / 3.2)
