@@ -1,0 +1,109 @@
+{
+ "fps": 24,
+ "note": "paper-craft stop motion on twos: paper pieces = object_cutouts on a PaperStage; the paper hand = posepack (open, pinch, press; motion2d/handrig.py)",
+ "shots": [
+  {
+   "id": "s00_pluck",
+   "t": [
+    0.0,
+    2.89
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_open.png",
+    "assets/hand_pinch.png",
+    "assets/hand_press.png",
+    "assets/smile.jpg"
+   ],
+   "acting": "open hand reaches into the smile, pinches the loose tooth on 'daant', wiggles it loose, pulls it out and away; camera pushes through the gap on 'gap'",
+   "objects": [
+    {
+     "name": "loose tooth",
+     "path": "in the gap -> wiggles -> pulled down-right with the hand"
+    }
+   ]
+  },
+  {
+   "id": "s01_implant",
+   "t": [
+    2.89,
+    8.91
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_pinch.png",
+    "assets/hand_open.png",
+    "assets/hand_press.png",
+    "assets/implant.png"
+   ],
+   "acting": "jaw layers pop up back to front; pinch hand carries the implant in on 'implant', lowers it into the socket, lets go, comes back with the press drawing on 'jawbone' and pushes it home in two pushes",
+   "objects": [
+    {
+     "name": "implant",
+     "path": "hand -> socket, sinks in steps"
+    },
+    {
+     "name": "bone, teeth, gum",
+     "path": "pop-up rise, staggered"
+    }
+   ]
+  },
+  {
+   "id": "s02_months",
+   "t": [
+    8.91,
+    13.17
+   ],
+   "method": "object_cutouts",
+   "drawings": [
+    "assets/tooth.png"
+   ],
+   "objects": [
+    {
+     "name": "sun / moon",
+     "path": "arc over the jaw, day/night backdrop swap per pass"
+    },
+    {
+     "name": "new bone pieces",
+     "path": "appear one per drawing around the implant until 'jud'"
+    },
+    {
+     "name": "2-6 MONTHS tag",
+     "path": "swings in on 'mahine'"
+    }
+   ]
+  },
+  {
+   "id": "s03_crown",
+   "t": [
+    13.17,
+    17.59
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_pinch.png",
+    "assets/hand_open.png",
+    "assets/hand_press.png",
+    "assets/crown.png"
+   ],
+   "acting": "pinch hand fits the abutment on 'abutment', leaves, brings the crown on 'crown', presses it down; stars pop on 'naya daant'"
+  },
+  {
+   "id": "s04_credit",
+   "t": [
+    17.59,
+    19.79
+   ],
+   "method": "object_cutouts",
+   "drawings": [
+    "assets/crown.png"
+   ],
+   "objects": [
+    {
+     "name": "credit tag",
+     "path": "drops in on a string and swings to rest"
+    }
+   ]
+  }
+ ]
+}

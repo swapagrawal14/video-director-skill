@@ -1,0 +1,66 @@
+{
+ "title": "Why your toothbrush is lying to you (retro collage, 9:16, Hinglish)",
+ "recipe": "kinetic type",
+ "fps": 24,
+ "width": 1080,
+ "height": 1920,
+ "language": "hi",
+ "tts_model": "sonic-latest",
+ "intro_lead": 0.25,
+ "outro_tail": 1.2,
+ "look": {
+  "set": "paper sheets that change every beat: grid paper, terracotta cardstock, mustard ledger, sky photo, black",
+  "palette": [
+   "#1B1B1B",
+   "#EDE6D6",
+   "#C8452B",
+   "#E9C46A",
+   "#2A9D8F"
+  ],
+  "character": "none: photo cut-outs with torn paper borders (brushes, polygraph strip, B&W mirror photo)",
+  "type": "Archivo Black extruded caps, Anton stacks, VT323 pop-up",
+  "captions": "the kinetic type is the caption",
+  "camera": "constant slow push per sheet, hard cuts and flash stutters on the beat",
+  "signature": "the polygraph needle spikes when the brush 'lies'",
+  "title_motion": "slam-squash",
+  "captions_preset": "ransom-note",
+  "step_style": "none"
+ },
+ "voice_env": "CARTESIA_VOICE_ID",
+ "scenes": [
+  {
+   "vo": "Aapka toothbrush aapse jhooth bol raha hai.",
+   "sub": "YOUR TOOTHBRUSH IS LYING",
+   "action": "polygraph strip slams in and its needle spikes; YOUR / TOOTHBRUSH / IS LYING drop in word by word, the brush cut-out tilts in",
+   "sfx": "slap, scratch",
+   "hold": 0.4
+  },
+  {
+   "vo": "Dikhne mein theek hai, par ghisa hua brush theek se saaf nahi karta.",
+   "sub": "LOOKS FINE | A WORN BRUSH CLEANS WORSE",
+   "action": "new brush cut-out drops in; hard cut swaps it for the frayed brush; a label bar types A WORN BRUSH CLEANS WORSE",
+   "sfx": "slap, key",
+   "hold": 0.4
+  },
+  {
+   "vo": "A D A kehta hai, har teen se chaar mahine mein naya brush lo.",
+   "sub": "ADA: REPLACE EVERY 3-4 MONTHS",
+   "action": "Win98 pop-up types the rule and the OK button presses; digital counter runs up to 120 DAYS over a crossed-off calendar",
+   "sfx": "ding, key, tick",
+   "hold": 0.4
+  },
+  {
+   "vo": "Aur bristles phail jaayein, toh usse bhi pehle.",
+   "sub": "FRAYED? CHANGE IT SOONER",
+   "action": "frayed brush slams in, CHANGE IT / SOONER zooms down, the B&W mirror photo floats in behind",
+   "sfx": "whoosh, slap",
+   "hold": 0.4
+  },
+  {
+   "type": "end",
+   "secs": 2.2,
+   "sub": "Dr. Swapnil Agrawal",
+   "action": "credit label types into a black bar over the mirror photo"
+  }
+ ]
+}

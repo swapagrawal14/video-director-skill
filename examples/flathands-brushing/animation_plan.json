@@ -1,0 +1,111 @@
+{
+ "fps": 24,
+ "note": "flat hands = posepack (image-model drawings of one hand, registered by motion2d/handrig.py); props = object_cutouts",
+ "shots": [
+  {
+   "id": "s00_paste",
+   "t": [
+    0.0,
+    2.81
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_brush_up.png",
+    "assets/tube_hold.png",
+    "assets/tube_squeeze.png",
+    "assets/hand_open.png"
+   ],
+   "acting": "brush hand enters and holds the brush still; tube hand enters, squeezes on 'fluoride' and 'toothpaste' (hold->squeeze->hold twice), drags right as the paste ribbon grows, exits",
+   "objects": [
+    {
+     "name": "paste ribbon",
+     "path": "nozzle -> along the bristles, grown by the squeeze"
+    }
+   ]
+  },
+  {
+   "id": "s01_brush45",
+   "t": [
+    2.81,
+    9.47
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_brush_up.png",
+    "assets/hand_brush_45a.png",
+    "assets/hand_brush_45b.png",
+    "assets/teeth.png"
+   ],
+   "acting": "page scrolls to the teeth; the hand lifts and turns the brush to 45 degrees (up -> 45a), lands on the gumline on 'masoodon', tilts too steep on 'paintalis' (45b) and back, then short tooth-wide strokes 45a/45b on 'halke chhote strokes'; foam bubbles appear",
+   "objects": [
+    {
+     "name": "teeth",
+     "path": "slides up with the page, squash on landing"
+    },
+    {
+     "name": "45 badge",
+     "path": "pops on 'paintalis'"
+    }
+   ]
+  },
+  {
+   "id": "s02_twomin",
+   "t": [
+    9.47,
+    12.45
+   ],
+   "method": "object_cutouts",
+   "drawings": [
+    "assets/hand_point_up.png"
+   ],
+   "objects": [
+    {
+     "name": "2 MIN badge",
+     "path": "pops, ring sweeps round like a timer"
+    },
+    {
+     "name": "point hand",
+     "path": "rises from the bottom, one point beat, drops out"
+    },
+    {
+     "name": "2x badge",
+     "path": "pops on 'do baar'"
+    }
+   ]
+  },
+  {
+   "id": "s03_norinse",
+   "t": [
+    12.45,
+    16.87
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_open.png",
+    "assets/glass.png",
+    "assets/hand_thumbs.png"
+   ],
+   "acting": "glass slides in and bobs; open hand enters on 'thook', winds up, shoves the glass off on 'kulla', follow-through, exits; no-sign pops on 'mat'",
+   "objects": [
+    {
+     "name": "glass",
+     "path": "slides in, pushed off left with a tilt"
+    }
+   ]
+  },
+  {
+   "id": "s04_end",
+   "t": [
+    16.87,
+    19.07
+   ],
+   "method": "posepack",
+   "drawings": [
+    "assets/hand_open.png",
+    "assets/hand_thumbs.png",
+    "assets/hand_brush_up.png"
+   ],
+   "acting": "open hand enters, turns into a thumbs-up with two little beats; credit types on"
+  }
+ ]
+}

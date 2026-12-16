@@ -1,0 +1,65 @@
+{
+ "title": "Implant, paper-craft stop motion (9:16, Hinglish)",
+ "fps": 24,
+ "width": 1080,
+ "height": 1920,
+ "language": "hi",
+ "tts_model": "sonic-latest",
+ "intro_lead": 0.25,
+ "outro_tail": 1.2,
+ "look": {
+  "set": "layered cardstock diorama: paper smile, then a jaw cross-section (bone, gum, teeth) on deep teal paper",
+  "palette": [
+   "#1F3A44",
+   "#F3E9D8",
+   "#E98A93",
+   "#D9B98C",
+   "#F2C14E"
+  ],
+  "character": "a white-grey paper hand (pose pack: open, pinch, press) that places the pieces",
+  "type": "Fredoka paper tags",
+  "captions": "none burned; paper tags label the parts",
+  "camera": "locked-off like a stop-motion rig, one push through the tooth gap",
+  "signature": "the camera pushes through the gap in the smile into the jaw",
+  "title_motion": "letter-bounce",
+  "captions_preset": "minimal-serif",
+  "step_style": "none"
+ },
+ "voice_env": "CARTESIA_VOICE_ID",
+ "scenes": [
+  {
+   "vo": "Ek daant gaya, aur gap reh gaya?",
+   "sub": "A tooth is gone",
+   "action": "paper smile pops up layer by layer; the camera pushes through the gap where the tooth is missing",
+   "sfx": "paper, whoosh",
+   "hold": 0.4
+  },
+  {
+   "vo": "Implant ek chhota screw hai, aksar titanium ka, jo jawbone mein lagta hai.",
+   "sub": "Implant: a small screw, usually titanium",
+   "action": "bone and gum layers pop up; the paper hand carries the implant in and presses it into the bone",
+   "sfx": "paper, squish, click",
+   "hold": 0.4
+  },
+  {
+   "vo": "Do se chhe mahine mein, haddi usse jud jaati hai.",
+   "sub": "2-6 months: bone fuses to it",
+   "action": "a paper sun and moon arc over the jaw; new bone pieces close in around the screw step by step",
+   "sfx": "tick",
+   "hold": 0.4
+  },
+  {
+   "vo": "Phir abutment aur crown lagte hain. Naya daant taiyaar!",
+   "sub": "Abutment + crown",
+   "action": "the hand places the abutment, then pinches the crown in and presses it down; paper stars pop",
+   "sfx": "click, pop",
+   "hold": 0.4
+  },
+  {
+   "type": "end",
+   "secs": 2.2,
+   "sub": "Dr. Swapnil Agrawal",
+   "action": "paper credit tag swings in on a string"
+  }
+ ]
+}

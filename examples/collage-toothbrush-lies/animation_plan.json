@@ -1,0 +1,48 @@
+{
+ "fps": 24,
+ "note": "retro collage = object_cutouts on paper sheets: image-model photo cut-outs with torn paper borders (collage.paper_cutout / photo_print) plus code-drawn raster props (Win98 pop-up, calendar; baked to assets/ for this plan). Kinetic type is the caption. No characters.",
+ "shots": [
+  {"id": "s00_lie", "t": [0.0, 2.97], "method": "object_cutouts",
+   "drawings": ["assets/polygraph.png", "assets/brush_new.png"],
+   "objects": [
+    {"name": "polygraph strip", "path": "slaps down from above with motion blur (back-ease), then feeds left; red marker circle draws round the spike on 'jhooth'"},
+    {"name": "new brush", "path": "slides in from the right with overshoot, shakes when the needle spikes"},
+    {"name": "YOUR / TOOTHBRUSH / IS LYING", "path": "drop word by word, IS LYING zooms down on 'jhooth'"}]},
+  {"id": "s01_fine", "t": [2.97, 5.025], "method": "object_cutouts",
+   "drawings": ["assets/brush_new.png"],
+   "objects": [
+    {"name": "new brush", "path": "drops in from above with overshoot, bobs and tilts"},
+    {"name": "eye / heart stickers", "path": "pop in staggered on 'theek'"},
+    {"name": "LOOKS FINE?", "path": "blurs in line by line"}]},
+  {"id": "s02_worn", "t": [5.025, 8.11], "method": "object_cutouts",
+   "drawings": ["assets/brush_frayed.png"],
+   "objects": [
+    {"name": "frayed brush", "path": "hard cut in with a jitter that settles"},
+    {"name": "WORN", "path": "letters rise from behind a mask"},
+    {"name": "label bar", "path": "wipes in, types 'A worn brush cleans worse'"}]},
+  {"id": "s03_ada", "t": [8.11, 9.941], "method": "object_cutouts",
+   "drawings": ["assets/win98_ada.png"],
+   "objects": [
+    {"name": "ADA.exe pop-up", "path": "3-frame CRT pop, body types letter by letter, camera creeps in, OK presses"},
+    {"name": "ADA SAYS label", "path": "wipes in and types"}]},
+  {"id": "s04_days", "t": [9.941, 12.93], "method": "object_cutouts",
+   "drawings": ["assets/calendar_crossed.png", "assets/brush_new.png"],
+   "objects": [
+    {"name": "calendar", "path": "days crossed off one by one as the counter runs"},
+    {"name": "7-seg counter", "path": "counts 0 -> 120 DAYS"},
+    {"name": "new brush", "path": "slides in from the left on 'naya'"},
+    {"name": "3-4 MONTHS", "path": "drops line by line"}]},
+  {"id": "s05_frayed", "t": [12.93, 16.71], "method": "object_cutouts",
+   "drawings": ["assets/brush_frayed.png", "assets/mirror_bw.jpg"],
+   "objects": [
+    {"name": "frayed brush", "path": "slams down from 2x with blur, wobbles"},
+    {"name": "B&W mirror photo", "path": "fades and floats in behind on 'phail'"},
+    {"name": "FRAYED? / CHANGE IT / SOONER.", "path": "slide-mask letters, drop, zoom-down on 'pehle'"}]},
+  {"id": "s06_end", "t": [16.71, 18.91], "method": "object_cutouts",
+   "drawings": ["assets/mirror_bw.jpg"],
+   "objects": [
+    {"name": "mirror photo", "path": "sways gently"},
+    {"name": "credit label", "path": "types 'Dr. Swapnil Agrawal'"},
+    {"name": "icon tiles", "path": "pop in staggered and orbit the photo"}]}
+ ]
+}

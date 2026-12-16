@@ -1,0 +1,65 @@
+{
+ "title": "Brushing in 4 steps, flat hands (9:16, Hinglish)",
+ "fps": 24,
+ "width": 1080,
+ "height": 1920,
+ "language": "hi",
+ "tts_model": "sonic-latest",
+ "intro_lead": 0.25,
+ "outro_tail": 1.2,
+ "look": {
+  "set": "soft mint pastel ground, flat props, the page scrolls up between steps",
+  "palette": [
+   "#1D3B36",
+   "#FFFFFF",
+   "#F25C3C",
+   "#CFE9DF",
+   "#2F5BEA"
+  ],
+  "character": "flat coral cartoon hands from the frame edges (pose pack: hold brush, 45-degree grip a/b, tube hold/squeeze, point, open, thumbs)",
+  "type": "Quicksand typewriter labels, Fredoka badges",
+  "captions": "typewriter labels at the top carry the key words",
+  "camera": "locked frame, vertical scroll between steps",
+  "signature": "the label types on and deletes itself every step",
+  "title_motion": "typewriter",
+  "captions_preset": "typewriter-reveal",
+  "step_style": "none"
+ },
+ "voice_env": "CARTESIA_VOICE_ID",
+ "scenes": [
+  {
+   "vo": "Brush par fluoride toothpaste lagao.",
+   "sub": "Fluoride toothpaste",
+   "action": "left hand squeezes the tube twice; a white ribbon of paste lands on the brush the right hand holds",
+   "sfx": "squish",
+   "hold": 0.4
+  },
+  {
+   "vo": "Brush ko masoodon ki taraf, paintalis degree par rakho, aur halke chhote strokes do.",
+   "sub": "45° to the gums, short gentle strokes",
+   "action": "hand tilts the brush to 45 degrees at the gumline and makes short gentle strokes; 45° badge pops",
+   "sfx": "whoosh, scrub",
+   "hold": 0.4
+  },
+  {
+   "vo": "Do minute tak, din mein do baar.",
+   "sub": "2 min, 2x a day",
+   "action": "timer badge ring sweeps around 2 MIN; the hand points up; 2x badge pops",
+   "sfx": "tick, pop",
+   "hold": 0.4
+  },
+  {
+   "vo": "Aur aakhir mein, thook do. Turant kulla mat karo.",
+   "sub": "Spit, don't rinse",
+   "action": "a glass slides in, the open hand pushes it away; label types Spit, don't rinse",
+   "sfx": "slide, pop",
+   "hold": 0.4
+  },
+  {
+   "type": "end",
+   "secs": 2.2,
+   "sub": "Dr. Swapnil Agrawal",
+   "action": "thumbs-up hand rises from the bottom, credit types on"
+  }
+ ]
+}
