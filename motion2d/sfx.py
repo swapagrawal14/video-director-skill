@@ -20,7 +20,22 @@ def thunder():
 def ring():
     t = np.arange(int(.5 * SR)) / SR; g = (np.sin(2 * np.pi * 22 * t) > 0).astype(np.float32)
     return (np.sin(2 * np.pi * 1300 * t) + .6 * np.sin(2 * np.pi * 1700 * t)) * g * np.exp(-t * 1.5) * .07
-FX = dict(thunder=thunder, ring=ring, pop=pop, squish=squish, whoosh=whoosh, dab=dab, plip=plip, tick=tick, boing=boing, pour=pour)
+# collage / paper-craft / flat-hands kits (docs/COLLAGE.md, PAPERCRAFT.md, FLAT_HANDS.md)
+def slap():   t, e = _env(.18, 30); n = _r.standard_normal(len(t)); return (np.convolve(n, np.ones(6) / 6, 'same') * e * .5 + np.sin(2 * np.pi * 95 * t) * np.exp(-t * 40) * .4) * .6
+def rustle(sec=.5):
+    L = int(sec * SR); n = _r.standard_normal(L); n = n - np.convolve(n, np.ones(40) / 40, 'same'); t = np.arange(L) / L
+    g = np.clip(np.sin(np.pi * t), 0, 1) * (0.5 + 0.5 * (np.convolve(_r.random(L), np.ones(900) / 900, 'same') > .5)); return n * g * .12
+def key():    t, e = _env(.05, 120); return (_r.standard_normal(len(t)) * .5 + np.sin(2 * np.pi * 1800 * t)) * e * .12
+def ding():   t, e = _env(.9, 5); return (np.sin(2 * np.pi * 1318.5 * t) + .5 * np.sin(2 * np.pi * 1975.5 * t) * np.exp(-t * 6)) * e * .12
+def scratch():
+    L = int(.5 * SR); t = np.arange(L) / SR; f = 300 + 900 * np.abs(np.sin(t * 18)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4) * .1 + _r.standard_normal(L) * .02 * np.exp(-t * 6)
+def click():  t, e = _env(.03, 200); return (np.sin(2 * np.pi * 3200 * t) + _r.standard_normal(len(t)) * .4) * e * .14
+def scrub(sec=.35):
+    L = int(sec * SR); n = _r.standard_normal(L); n = np.convolve(n, [1, -1], 'same'); t = np.arange(L) / L; return n * np.sin(np.pi * t) ** 2 * .07
+def slide():  L = int(.32 * SR); n = np.convolve(_r.standard_normal(L), np.ones(14) / 14, 'same'); t = np.arange(L) / L; return n * np.sin(np.pi * t) * (1 - t) * .5
+def shutter(): return np.concatenate([click(), np.zeros(int(.04 * SR)), click() * .7])
+FX = dict(thunder=thunder, ring=ring, pop=pop, squish=squish, whoosh=whoosh, dab=dab, plip=plip, tick=tick, boing=boing, pour=pour,
+          slap=slap, rustle=rustle, key=key, ding=ding, scratch=scratch, click=click, scrub=scrub, slide=slide, shutter=shutter)
 
 def pluck_bed(dur, vol=.03, bpm=120):
     notes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25]; prog = [[0, 2, 4], [1, 3, 5], [0, 2, 3], [2, 4, 5]]
