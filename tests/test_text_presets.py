@@ -155,7 +155,7 @@ GOOD_LOOK = {"set": "slate tile with chalk marks", "palette": ["#2f3e46", "#f1fa
 def lint_look(tmp_path, look):
     d = tmp_path / "p"; d.mkdir(exist_ok=True)
     (d / "project.json").write_text(json.dumps({"title": "Z-spring", "look": look, "scenes": [
-        {"type": "title", "secs": 5, "sub": "Z-spring"}, {"type": "end", "secs": 5, "sub": "Credit: Swapnil Agrawal (BDS intern)"}]}))
+        {"type": "title", "secs": 5, "sub": "Z-spring"}, {"type": "end", "secs": 5, "sub": "Credit: Dr. Swapnil Agrawal"}]}))
     r = subprocess.run([sys.executable, LINT, str(d), "--json"], capture_output=True, text=True)
     o = json.loads(r.stdout); return r.returncode, o["errors"], o["warnings"]
 

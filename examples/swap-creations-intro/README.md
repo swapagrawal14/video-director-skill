@@ -16,4 +16,4 @@ python3 motion2d/logo_intro.py examples/swap-creations-intro/logo.png out.mp4 --
 ```
 Quality reference only: for another brand, use that brand's logo, colours and words.
 
-Credit: Swapnil Agrawal (BDS intern).
+Credit: Dr. Swapnil Agrawal.

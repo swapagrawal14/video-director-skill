@@ -582,7 +582,7 @@ window.renderAt = function (t) {
     g2.fillStyle = '#e2475b'; g2.font = '700 18px Baloo'; g2.fillText('ORTHODONTICS CLINIC · STEP-BY-STEP', cx + 36, cy + 50);
     g2.fillStyle = '#23324a'; g2.font = '800 58px Baloo'; g2.fillText('Braces Procedure', cx + 34, cy + 114);
     g2.fillStyle = '#3b82c4'; g2.font = '700 29px Baloo'; g2.fillText('Bonding se Debonding tak', cx + 36, cy + 158);
-    g2.fillStyle = '#6b7280'; g2.font = '600 19px Baloo'; g2.fillText('Swapnil Agrawal (BDS intern)', cx + 36, cy + 202); g2.restore(); }
+    g2.fillStyle = '#6b7280'; g2.font = '600 19px Baloo'; g2.fillText('Dr. Swapnil Agrawal', cx + 36, cy + 202); g2.restore(); }
   if (i === 14) listCards('Patient instructions', ['Pehle kuch din soft diet', 'Hard aur sticky food avoid', 'Har meal ke baad ortho brush', 'Irritation? Ortho wax lagao'], [1.4, 3.6, 6.2, 8.8], u, ['#e2475b', '#3b82c4', '#2f9e6b', '#ff9a3c']);
   if (i === 15) { const a = clamp((u - .4) / .5) * (1 - clamp((u - 7.5) / .6)); g2.save(); g2.globalAlpha = a; card(W / 2 - 230, 40, 460, 86, 1, 'rgba(255,253,248,.97)', 28);
     g2.fillStyle = '#23324a'; g2.font = '800 36px Baloo'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('Kuch months baad…', W / 2, 74); g2.fillStyle = '#3b82c4'; g2.font = '700 17px Baloo'; g2.fillText('teeth aligning', W / 2, 106);
@@ -591,7 +591,7 @@ window.renderAt = function (t) {
   if (i === 19) listCards('3 Golden Rules', ['Dry field = strong bond', 'Bracket position = result', 'Debond gently, enamel bachao'], [2.6, 5.4, 8.4], u, ['#e2475b', '#3b82c4', '#2f9e6b']);
   if (i === 20) { const a = clamp((u - 1) / .6); const k = back(clamp((u - 1) / .8)); g2.save(); g2.globalAlpha = a; const cw = 540, ch = 196, cx = W - cw - 70, cy = 150 + (1 - k) * 40; card(cx, cy, cw, ch, 1, 'rgba(255,253,248,.97)', 26);
     g2.fillStyle = '#23324a'; g2.font = '800 42px Baloo'; g2.fillText('Braces Procedure ✓', cx + 34, cy + 72); g2.fillStyle = '#3b82c4'; g2.font = '700 22px Baloo'; g2.fillText('Values college protocol se confirm karo', cx + 34, cy + 116);
-    g2.fillStyle = '#6b7280'; g2.font = '600 19px Baloo'; g2.fillText('Swapnil Agrawal (BDS intern)', cx + 34, cy + 160); g2.restore(); }
+    g2.fillStyle = '#6b7280'; g2.font = '600 19px Baloo'; g2.fillText('Dr. Swapnil Agrawal', cx + 34, cy + 160); g2.restore(); }
   // subtitles
   { const vs = S.t + S.off; const parts = SUB[i].split('|'); const tot = parts.reduce((a, p) => a + p.length, 0); let acc2 = vs, cur = null;
     for (const p of parts) { const d = p.length / tot * S.vo; if (t >= acc2 && t < acc2 + d + .25) cur = { p, a: acc2, b: acc2 + d }; acc2 += d; }

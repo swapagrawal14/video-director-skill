@@ -12,7 +12,7 @@ Music and SFX are synthesised here (numpy) and mastered to -14 LUFS, true peak <
 Why the truck is drawn in code here: this example is a self-contained proof of the hand-drawn finish that runs
 with no image model. For a real client job the mascot is generated raster art (docs/MOTION_DOODLE.md asset rules)
 and goes through the same finish. Brand "ZIPZOOM" and the truck design are original. Raster only, never SVG.
-Credit: Swapnil Agrawal (BDS intern).
+Credit: Dr. Swapnil Agrawal.
 """
 import argparse, json, math, os, subprocess, sys, time, wave
 import numpy as np, cv2

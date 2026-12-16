@@ -25,7 +25,7 @@ Rules:
   * optional: env VDS_RIFE_ONNX=/path/rife.onnx uses onnxruntime RIFE for the RGB; alpha always
     comes from the flow path. A missing/broken model silently falls back to flow.
 
-Author: Swapnil Agrawal (BDS intern).
+Author: Dr. Swapnil Agrawal.
 """
 import math, os
 import numpy as np, cv2

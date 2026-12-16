@@ -13,7 +13,7 @@ Presets: card-rise (cream card rises with overshoot; the template / braces-tutor
 slam-squash, typewriter, mask-wipe, letter-bounce, slide-stack, marker-sweep, draw-on (raster clip reveal of the
 outline, then the fill floods in; never SVG), slow-fade.
 Colours: palette (3-5 hex, darkest = outline, lightest = fill, most saturated = accent) or colors={'fill','stroke',
-'accent','card','ink'}. Font: font_path or Fredoka Bold / Baloo 2 (doodle._font).  Credit: Swapnil Agrawal (BDS intern).
+'accent','card','ink'}. Font: font_path or Fredoka Bold / Baloo 2 (doodle._font).  Credit: Dr. Swapnil Agrawal.
 """
 import colorsys, math
 from PIL import Image, ImageDraw

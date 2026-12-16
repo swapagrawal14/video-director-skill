@@ -23,7 +23,7 @@ Typical use:
         out = finish(fr, step)
 
 Frames are float32 (or uint8) BGR numpy arrays (H, W, 3), layers are PIL RGBA images, like motion.py.
-Playbook: docs/MOTION_DOODLE.md.  Credit: Swapnil Agrawal (BDS intern).
+Playbook: docs/MOTION_DOODLE.md.  Credit: Dr. Swapnil Agrawal.
 """
 import math, os, random
 import numpy as np, cv2

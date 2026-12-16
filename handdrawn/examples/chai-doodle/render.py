@@ -30,7 +30,7 @@ def frame(t):
         fade = ease((t - 6.6) / .4)
         if fade > 0: f[:] = (f * (1 - fade) + BG * fade).astype(np.uint8)
     else:
-        end_card(f, S, ease((t - 7.0) / 1.4), 'Swapnil Agrawal', '(BDS intern)')
+        end_card(f, S, ease((t - 7.0) / 1.4), 'Dr. Swapnil Agrawal', 'BDS')
     return f
 
 if __name__ == '__main__':

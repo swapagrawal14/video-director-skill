@@ -20,7 +20,7 @@ style (`style_prompt()`), keyed and checked; code adds only FX, light, camera an
         fr = L.apply(fr, t)                          # grade the whole room
         glow_eyes(fr, [(410, 300), (440, 300)], t, on=L.level(t, 'powercut'))   # emissive AFTER grade
 
-Playbook: docs/CARTOON.md. Credit: Swapnil Agrawal (BDS intern).
+Playbook: docs/CARTOON.md. Credit: Dr. Swapnil Agrawal.
 """
 import json, math, os, random
 import numpy as np, cv2

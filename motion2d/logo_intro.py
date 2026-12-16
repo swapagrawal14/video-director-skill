@@ -13,7 +13,7 @@ Never redraws or vectorises the logo: every part is cut from the client's own ra
         [--seed 7] [--no-audio] [--parts-sheet parts.png]
 
 Input: PNG with transparency is best. A logo on a flat background works too: the background colour is
-read from the corners and keyed out (tolerance --key-tol). Credit: Swapnil Agrawal (BDS intern).
+read from the corners and keyed out (tolerance --key-tol). Credit: Dr. Swapnil Agrawal.
 Playbook: docs/LOGO_INTRO.md.
 """
 import argparse, math, os, subprocess, sys

@@ -39,10 +39,10 @@ def lint(d, *extra):
 
 def make_project(d, look=FRESH_LOOK, theme=FRESH_THEME, index=OWN_INDEX, scenes=None):
     d.mkdir(parents=True, exist_ok=True)
-    P = {"title": "Hawley retainer", "credit": "Swapnil Agrawal (BDS intern)", "scenes": scenes or [
+    P = {"title": "Hawley retainer", "credit": "Dr. Swapnil Agrawal", "scenes": scenes or [
         {"type": "title", "secs": 5, "sub": "Hawley retainer, step by step"},
         {"secs": 6, "sub": "The labial bow sits on the canines"},
-        {"type": "end", "secs": 5, "sub": "Credit: Swapnil Agrawal (BDS intern)"}]}
+        {"type": "end", "secs": 5, "sub": "Credit: Dr. Swapnil Agrawal"}]}
     if look is not None: P["look"] = look
     if theme is not None: P["theme"] = theme
     (d / "project.json").write_text(json.dumps(P, ensure_ascii=False), encoding="utf-8")
@@ -91,7 +91,7 @@ def test_copied_braces_index_fails(tmp_path):
 def test_copied_braces_vo_fails(tmp_path):
     line = json.load(open(os.path.join(ROOT, "examples", "braces-tutorial", "script.json"), encoding="utf-8"))[3]
     scenes = [{"type": "title", "secs": 5, "sub": "Hook"}, {"vo": line, "sub": "Step one"},
-              {"type": "end", "secs": 5, "sub": "Credit: Swapnil Agrawal (BDS intern)"}]
+              {"type": "end", "secs": 5, "sub": "Credit: Dr. Swapnil Agrawal"}]
     rc, E, _ = lint(make_project(tmp_path / "vo", scenes=scenes))
     assert rc == 1 and any("script.json" in e for e in E)
 

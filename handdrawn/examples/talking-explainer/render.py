@@ -71,7 +71,7 @@ def frame(t):
     acc = ACC[i % len(ACC)]
     end_t = SEG[-1]['end'] + .2
     if t >= end_t:
-        end_card(f, S, ease((t - end_t) / 1.3), 'Swapnil Agrawal', '(BDS intern)')
+        end_card(f, S, ease((t - end_t) / 1.3), 'Dr. Swapnil Agrawal', 'BDS')
         return f
     # label + marker swipe
     lb = LBL[i]; lx = (W - lb.shape[1]) / 2; ly = 70

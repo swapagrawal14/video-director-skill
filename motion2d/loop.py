@@ -40,7 +40,7 @@ Rules of thumb:
   * scripts/music.py beds fade in over the first ~1.5 s and kicks start at 4 s: cut the loop
     music from after the intro (music_for_loop(..., after=4.0)).
 Frames are BGR uint8 numpy arrays (cv2 / motion.ffmpeg_writer convention). Raster only, never SVG.
-Credit: Swapnil Agrawal (BDS intern).
+Credit: Dr. Swapnil Agrawal.
 """
 import glob, json, math, os, shutil, subprocess, tempfile
 import numpy as np, cv2

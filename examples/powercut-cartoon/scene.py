@@ -122,7 +122,7 @@ def frame(t, step):
     a1 = min(1, t / 0.3) * (1 - min(1, max(0, t - 2.0) / 0.4))
     fr = text(fr, '2:00 AM  |  Exam kal hai', (W // 2, 150), FONT, a1)
     a3 = max(0, min(1, (t - 10.9) / 0.4))
-    fr = text(fr, 'Swapnil Agrawal (BDS intern)', (W // 2, 1780), FONT_S, a3)
+    fr = text(fr, 'Dr. Swapnil Agrawal', (W // 2, 1780), FONT_S, a3)
     return finish(fr, step)
 
 
