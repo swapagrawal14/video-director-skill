@@ -136,3 +136,7 @@ timeline, captions, and a mix at -14 LUFS.
   the top third, and caption safe zone kept clear.
 - Horror: make the set blue-grey with a cold tint, and use few poses with long holds. A single hard cut to a
   new drawing in near-darkness is scarier than any movement.
+
+
+### Lip-sync = the voice itself (Rigpop Talk)
+Pass the VO wav to Talker (`audio=pcm, audio_sr=16000, audio_t0=vo_start`). The mouth shape and the body lift come from the real audio every frame (`talker.audio_lips`, a 1:1 port of Rigpop Talk analyseBuffer + pickShape: RMS vs decaying peak, 0.4/0.6 smoothing, 80-450 / 450-1800 / 1800-6000 Hz bands, 0.07 s shape hold). Audio wins over phoneme/word timings whenever a wav exists; ps2 and demo_talker do this by default.

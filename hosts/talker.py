@@ -235,12 +235,46 @@ class GestureTrack:
         return cur, (t - self.swaps[i]) if i >= 0 else t + 10.0
 
 
+def audio_lips(samples, sr, fps=24, sens=1.0, hold=0.07):
+    """Rigpop Talk analyseBuffer, ported 1:1: per video frame, a 1024-sample window ending at that frame, RMS level
+    normalised by a slowly decaying peak (0.995 per tick, floor 0.02), smoothed lvl = 0.4*old + 0.6*new, mouth shape
+    from 80-450 / 450-1800 / 1800-6000 Hz bands (pickShape), shapes held >= 0.07 s so they never flicker.
+    Returns (lvl[frames] 0..1, shape[frames] in rest/A/E/O). The mouth follows the ACTUAL audio, not text timings."""
+    x = np.asarray(samples, np.float32).ravel(); N = 1024; hz = sr / N
+    frames = int(math.ceil(len(x) / sr * fps)); n_i = np.arange(N)
+    win = 0.42 - 0.5 * np.cos(2 * np.pi * n_i / N) + 0.08 * np.cos(4 * np.pi * n_i / N)
+    prev = np.zeros(N // 2); peak = 0.05; lv_s = 0.0; lv_out = np.zeros(frames); sh_out = []
+    def band(byte, a, b):
+        k0, k1 = int(math.floor(a / hz)), int(min(N // 2, math.ceil(b / hz)))
+        return float(byte[k0:k1].mean()) if k1 > k0 else 0.0
+    cur, cur_t = 'rest', -1.0
+    for f in range(frames):
+        st = max(0, int(f / fps * sr) - N); seg = x[st:st + N]
+        if len(seg) < N: seg = np.pad(seg, (0, N - len(seg)))
+        rms = float(np.sqrt(np.mean(seg * seg)))
+        mag = np.abs(np.fft.rfft(seg * win))[:N // 2] / N
+        prev = prev * 0.35 + mag * 0.65
+        byte = np.clip((20 * np.log10(prev + 1e-12) + 100) / 70 * 255, 0, 255)
+        for _ in range(2): peak = max(rms, peak * 0.995, 0.02)
+        l = min(1.0, rms / peak * 0.9 * sens); lv_s = lv_s * 0.4 + l * 0.6
+        lo, mid, hi = band(byte, 80, 450), band(byte, 450, 1800), band(byte, 1800, 6000)
+        if lv_s < 0.16: sh = 'rest'
+        elif hi > mid and lv_s < 0.6: sh = 'E'
+        elif lo > mid * 1.7 and 0.25 < lv_s < 0.6: sh = 'O'
+        else: sh = 'A' if lv_s > 0.38 else 'E'
+        t = f / fps
+        if sh != cur and t - cur_t > hold: cur, cur_t = sh, t
+        lv_out[f] = lv_s; sh_out.append(cur)
+    return lv_out, sh_out
+
+
 # ---------------------------------------------------------------- the talker
 class Talker:
     """One talking character drawn as one unit (see module doc).
 
     pack: Pack or a pack dir. scale: on-screen size vs the pack canvas (the composite is resized as a WHOLE once).
-    Viseme source (first one given wins): visemes=callable(t)->viseme | phonemes (Cartesia timestamps) | words | env.
+    Viseme source (first one given wins): visemes=callable(t)->viseme | audio (mono samples at audio_sr, starting at
+    audio_t0: Rigpop Talk lip-sync, mouth + body follow the real voice every frame; DEFAULT whenever a wav exists) | phonemes (Cartesia timestamps) | words | env.
     env: loudness envelope at env_fps (acting.Face.envelope) drives the procedural life; without it the loudness is
     taken from the mouth opening. gestures: True (word-driven GestureTrack from `words`), False (face only) or a
     GestureTrack. Life amounts follow Rigpop Talk drawChar: breathe 0.006, sway 0.012 rad, bounce 1."""
@@ -251,7 +285,8 @@ class Talker:
                  speech=None, gestures=True, gesture_poses=None, lexicon=None, pose_for=None, hold=(1.1, 2.2),
                  gap=(1.2, 3.6), force=None, seed=7, breathe=0.006, sway=0.012, bounce=1.0, lift=0.0045,
                  talk_lift=0.0155, settle=0.1, pop=0.02, phase=0.0, blink_every=(2.0, 5.5), blink_len=0.12,
-                 anchor=(0.5, 1.0), fps=24, end=None, vis_map=None):
+                 anchor=(0.5, 1.0), fps=24, end=None, vis_map=None,
+                 audio=None, audio_sr=16000, audio_t0=0.0, sens=1.0):
         self.pack = pack if isinstance(pack, Pack) else Pack(pack)
         P = self.pack
         self.scale = float(scale); self.base = base or ('talk' if 'talk' in P.poses else next(iter(P.poses)))
@@ -259,10 +294,20 @@ class Talker:
         self.settle, self.pop, self.phase, self.anchor, self.fps = settle, pop, phase, anchor, fps
         vm = dict(self.VIS_MAP, **(vis_map or {}))
         for k, v in list(vm.items()):                      # map onto the mouths this pack really has
-            if v not in P.mouths: vm[k] = 'A' if (v == 'E' and 'A' in P.mouths and k == 'e') else 'rest'
+            if v not in P.mouths: vm[k] = 'A' if ('A' in P.mouths and k in ('a', 'e', 'o')) else 'rest'   # an open voice never shows a shut mouth
         self.vm = vm
-        self._vis = None
-        if visemes is not None: self._vis = visemes
+        self._vis = None; self.a_lvl = None
+        if audio is not None and visemes is None:
+            self.a_lvl, self.a_shape = audio_lips(audio, audio_sr, fps=fps, sens=sens); self.a_t0 = float(audio_t0)
+            sp, st0 = [], None                               # talking spans straight from the audio (for gestures)
+            for i, v in enumerate(list(self.a_lvl > 0.16) + [False]):
+                if v and st0 is None: st0 = i
+                if not v and st0 is not None: sp.append((self.a_t0 + st0 / fps, self.a_t0 + i / fps)); st0 = None
+            if speech is None: speech = [(a, b) for a, b in speech_spans(phonemes=[{'start': a, 'end': b} for a, b in sp])]
+            amap = {'A': 'a', 'O': 'o', 'E': 'e', 'rest': 'rest'}
+            self._vis = lambda t: amap[self.a_shape[min(len(self.a_shape) - 1, max(0, int((t - self.a_t0) * fps)))]] \
+                if 0 <= t - self.a_t0 < len(self.a_shape) / fps else 'rest'
+        elif visemes is not None: self._vis = visemes
         elif phonemes: self._vis = PhonemeFace({}, phonemes).viseme
         elif words: self._vis = Face({}, words=[{'w': w.get('w', w.get('word', '')), 's': _wtime(w, 'start'), 'e': _wtime(w, 'end')} for w in words]).viseme
         elif env is not None: self._vis = Face({}, env=np.asarray(env), env_fps=env_fps).viseme
@@ -299,6 +344,7 @@ class Talker:
 
     # ---- state
     def viseme(self, t):
+        if self.a_lvl is not None: return self._vis(t)       # audio drives the mouth directly, like Rigpop Talk
         if self._vis is None or not self.talking(t): return 'rest'
         return self._vis(t)
 
@@ -306,6 +352,9 @@ class Talker:
         return _in_spans(self.speech, t)
 
     def level(self, t):
+        if self.a_lvl is not None:                           # raw per-frame voice level, no extra smoothing
+            i = int((t - self.a_t0) * self.fps)
+            return float(self.a_lvl[i]) if 0 <= i < len(self.a_lvl) else 0.0
         i = int(t * 100)
         return float(self.lvl[i]) if 0 <= i < len(self.lvl) else 0.0
 

@@ -290,7 +290,7 @@ def placeholder_still(size, label, key='a', tint=(120, 128, 140)):
 class Shot:
     """One line of the skit: stills (keys), anchors, voice timing, gesture track, face."""
 
-    def __init__(self, proj, i, scene, ts, frame_size, placeholder=False, acting=None):
+    def __init__(self, proj, i, scene, ts, frame_size, placeholder=False, acting=None, fps=24):
         self.i, self.sc, self.ts = i, scene, ts
         self.mode = scene.get('acting') or acting or ACTING
         self.info = {}
@@ -314,9 +314,9 @@ class Shot:
         words = _load_json(base + '.words.json', []) or []
         self.words = [dict(w, start=float(w.get('start', w.get('s', 0))) + self.vo_t0, end=float(w.get('end', w.get('e', 0))) + self.vo_t0,
                            w=w.get('word', w.get('w', ''))) for w in words]
-        env = None
+        env = None; self.vo_pcm = None
         if os.path.exists(base + '.wav') and ts['vo']:
-            try: env = Face.envelope(wav_mono(base + '.wav'), 16000, fps=100)
+            try: self.vo_pcm = wav_mono(base + '.wav'); env = Face.envelope(self.vo_pcm, 16000, fps=100)
             except (subprocess.CalledProcessError, ValueError): env = None
         self.env = env
         if phon: self.face = PhonemeFace({}, [dict(p, start=p['start'] + self.vo_t0, end=p['end'] + self.vo_t0) for p in phon], seed=i)
@@ -334,6 +334,7 @@ class Shot:
             ph0 = Image.open(os.path.join(pk, next(iter(pw['poses'].values())))).height
             ph_abs = [dict(p, start=p['start'] + self.vo_t0, end=p['end'] + self.vo_t0) for p in phon] if phon else None
             self.host = Talker(pk, scale=float(hs.get('h', 0.62)) * frame_size[1] / ph0, words=self.words or None, phonemes=ph_abs,
+                               audio=self.vo_pcm, audio_sr=16000, audio_t0=self.vo_t0, fps=fps,
                                env=None, speech=spk, seed=11 + i, end=ts['t'] + ts['d'] + 1, force=None)
             self.host_xy = (float(hs.get('x', 0.72)) * frame_size[0], float(hs.get('y', 1.0)) * frame_size[1])
             self.track = lambda t: (self.host.pose_at(t)[0], 0.0, None)
@@ -442,7 +443,7 @@ def render_skit(proj, out=None, fps=None, start=0, end=None, stills_at=None, pla
     (W, H), isz, frame = _sizes(P)
     L = dict(LOOK, **(P.get('ps2', {}).get('look') or {}), **(look or {}))
     acting = acting or (P.get('ps2', {}) or {}).get('acting') or ACTING
-    shots = [Shot(proj, i, s, ts, isz, placeholder, acting=acting) for i, (s, ts) in enumerate(zip(P['scenes'], T['scenes']))]
+    shots = [Shot(proj, i, s, ts, isz, placeholder, acting=acting, fps=fps) for i, (s, ts) in enumerate(zip(P['scenes'], T['scenes']))]
     starts = [ts['t'] for ts in T['scenes']]
 
     def at(t):

@@ -115,7 +115,8 @@ def main():
     phon = ts.get('phonemes') if isinstance(ts, dict) else None
     env = wav_env(a.vo); vo_d = len(env) / 100
     dur = a.seconds or (vo_d + 0.8); n = int(round(dur * FPS))
-    host = Talker(a.pack, scale=a.scale, words=words, phonemes=phon, env=env, end=dur + 1); host.precompose()
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', a.vo, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    host = Talker(a.pack, scale=a.scale, words=words, audio=np.frombuffer(raw, np.float32), audio_sr=16000, fps=FPS, end=dur + 1); host.precompose()
     bg = backdrop(); stop = StopMo(W, H, amp=.8, flicker=.012, grain=2.2, vignette=.16)
     log = MotionLog(FPS); tmp = a.o + '.v.mp4'
 

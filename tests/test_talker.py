@@ -166,3 +166,16 @@ def test_lint_accepts_a_talker_host_renderer(tmp_path):
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'lint.py'), str(d), '--json'], capture_output=True, text=True)
     out = json.loads(r.stdout)
     assert not [e for e in out['errors'] + out['warnings'] if 'render.py' in e], out
+
+
+def test_audio_lipsync_follows_voice():
+    """Rigpop Talk lip-sync: mouth opens on voiced audio, shuts in silence, body level follows loudness."""
+    from talker import audio_lips
+    sr = 16000; t = np.arange(int(sr * 3)) / sr
+    x = np.where((t > 0.5) & (t < 1.5), 0.4 * np.sin(2 * np.pi * 220 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 4 * t)), 0.0)
+    lv, sh = audio_lips(x.astype(np.float32), sr, fps=24)
+    assert all(s == 'rest' for s in sh[:10]) and all(s == 'rest' for s in sh[45:])
+    assert sum(s != 'rest' for s in sh[14:36]) > 18
+    assert lv[24:34].mean() > 0.5 > lv[50:].max() + 0.3
+    h = Talker(_pack(1), scale=1.0, audio=x.astype(np.float32), audio_sr=sr, gestures=False, end=3)
+    assert h.state(1.0)['mouth'] != 'rest' and h.state(2.5)['mouth'] == 'rest'
