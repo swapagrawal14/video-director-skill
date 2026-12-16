@@ -16,7 +16,7 @@ or a code in-between (motion2d/inbetween.py flow tween, warp.py pins). This modu
     point = Gesture(['host_point_a', 'host_point_b', 'host_point_c', 'host_point'], [0.12, 0.10, 0.08])
     name = point.at(t - t_start)          # drawing to show now (antic, action, overshoot, settle-hold)
 """
-import json, math, os
+import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -30,7 +30,9 @@ def on_twos(t, fps=12):
 
 # ---------------------------------------------------------------- gestures
 class Gesture:
-    """A gesture is several drawings, never one still. keys: drawing names in order
+    """NOT for talking hosts: hosts use hosts/talker.py (Rigpop Talk method: base -> pose -> base hard swaps held
+    1.1-2.2 s, no mid keys, no twos). Gesture stays for drawn-action keys in clay / stop-motion looks.
+    A gesture is several drawings, never one still. keys: drawing names in order
     [anticipation, action, overshoot, ..., settle]; times: seconds each non-final key is held
     (snapped to twos, minimum 2 frames at 24 fps). The final key is the hold pose, kept alive by
     Cast.draw (breath/sway) and a small settle wobble."""
@@ -185,7 +187,9 @@ def jitter(step, amp=1.2, seed=11):
 
 class StopMo:
     """vid-shark stop-motion finish for clay / toy-3D / Zack D looks: on twos, per-step jitter of the
-    whole plate, light flicker, film grain, soft vignette. Flat illustrated looks: use amp=0, flicker=0."""
+    whole plate, light flicker, film grain, soft vignette. Flat illustrated looks: use amp=0, flicker=0.
+    Talking hosts: never jitter the host. Use stop.plate(bg, t) before drawing the host and stop.finish(fr, t)
+    after (grain/flicker over everything is fine), or amp=0."""
 
     def __init__(self, W, H, amp=1.2, flicker=0.018, grain=3.0, vignette=0.22, seed=7):
         self.W, self.H, self.amp, self.fl = W, H, amp, flicker
@@ -193,30 +197,57 @@ class StopMo:
         self.vig = (1 - vignette * np.clip(r * 1.6, 0, 1) ** 2)[..., None].astype(np.float32)
         g = np.random.default_rng(seed); self.grain = [g.normal(0, grain, (H, W, 1)).astype(np.float32) for _ in range(6)]
 
-    def __call__(self, fr_rgb, t):
+    def plate(self, fr_rgb, t):
+        """positional jitter only (on twos). Apply it to the PLATE before a talking host is drawn, never after:
+        the host must not shake (hosts/talker.py gives it smooth life instead)."""
+        if not self.amp: return fr_rgb
+        _, k = on_twos(t); dx, dy, rot = jitter(k, self.amp)
+        return fr_rgb.rotate(rot, resample=Image.BICUBIC, translate=(dx, dy), fillcolor=fr_rgb.getpixel((2, 2)))
+
+    def finish(self, fr_rgb, t):
+        """flicker + grain + vignette over the whole frame, no positional jitter (safe on top of a host)"""
         _, k = on_twos(t)
-        if self.amp:
-            dx, dy, rot = jitter(k, self.amp)
-            fr_rgb = fr_rgb.rotate(rot, resample=Image.BICUBIC, translate=(dx, dy), fillcolor=fr_rgb.getpixel((2, 2)))
         a = np.asarray(fr_rgb.convert('RGB')).astype(np.float32)
         a = a * self.vig * (1 + self.fl * math.sin(k * 2.7) * math.sin(k * 1.3)) + self.grain[k % 6]
         return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+    def __call__(self, fr_rgb, t):
+        """legacy: jitter + finish on the whole frame. With a talking host in frame use plate() then finish()."""
+        return self.finish(self.plate(fr_rgb, t), t)
 
 
 # ---------------------------------------------------------------- motion log (read by motion_qa.py --check)
 class MotionLog:
     """Call log.mark(frame, 'host', drawing, x, y, viseme=None, cycle=False) once per character per frame,
     then log.save('motion.json'). motion_qa.py --check fails: same drawing held > 1.5 s, x/y travel while a
-    non-cycle drawing is shown, and a talking character (talk=True) with no viseme changes."""
+    non-cycle drawing is shown, and a talking character (talk=True) with no viseme changes.
+
+    Extra keyword fields (stored as an 8th row element, a dict) feed the POP gates for talking hosts:
+      host=True   this is a talking host: pose swaps must be >= ~1 s apart (no mid keys, no forced swaps)
+      life=True   procedural life (breathe / sway / loudness lift) keeps it alive: no hold limit
+      bbox=[x0,y0,x1,y1]  where the character is on screen: a huge jump outside a pose swap is a pop
+      face=[fx,fy]        mouth patch centre in the BODY's own coordinates: must not change frame to frame
+      swap=True   this frame is a logged pose swap
+    hosts/talker.py Talker.mark() fills all of them."""
 
     def __init__(self, fps):
         self.fps, self.d = fps, {}
 
-    def mark(self, frame, who, drawing, x=0.0, y=0.0, viseme=None, cycle=False, talk=False):
-        self.d.setdefault(who, []).append([frame, drawing, round(float(x), 1), round(float(y), 1), viseme, bool(cycle), bool(talk)])
+    def mark(self, frame, who, drawing, x=0.0, y=0.0, viseme=None, cycle=False, talk=False, **extra):
+        row = [frame, drawing, round(float(x), 1), round(float(y), 1), viseme, bool(cycle), bool(talk)]
+        ex = {k: v for k, v in extra.items() if v is not None}
+        if ex: row.append(ex)
+        self.d.setdefault(who, []).append(row)
 
     def save(self, path='motion.json'):
         json.dump({'fps': self.fps, 'chars': self.d}, open(path, 'w'))
+
+
+def talker(pack, **kw):
+    """hosts/talker.Talker (Rigpop Talk method): the default for talking hosts. Lazy import (talker imports acting)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'hosts'))
+    from talker import Talker
+    return Talker(pack, **kw)
 
 
 # ---------------------------------------------------------------- speech-driven acting (Rigpop Talk approach)
@@ -260,7 +291,8 @@ def speech_beats(words, gestures, rest, lexicon=None, min_gap=2.2, lead=0.22, ho
 
 
 class HeadBob:
-    """Head/torso bob that follows how loud the voice is (Rigpop Talk). env: Face.envelope output (100 fps).
+    """Legacy (snaps to twos). Talking hosts: hosts/talker.py gives smooth loudness life to the whole unit.
+    Head/torso bob that follows how loud the voice is (Rigpop Talk). env: Face.envelope output (100 fps).
     at(t) -> (dy_px, rot_deg). Quantised to twos so it stays in the stop-motion rhythm."""
 
     def __init__(self, env, fps=100, amp_px=7.0, amp_rot=1.6, smooth=0.12):
