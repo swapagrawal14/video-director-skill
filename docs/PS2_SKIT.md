@@ -4,6 +4,12 @@ A recurring **original** 4-person cast, one situation in one setting, 14-18 hard
 yellow subtitles with the shouted word in CAPS, a deadpan straight man who wins every scene by doing nothing, and a
 slowed + reverbed music bed very low under the voices. Vertical 1080x1920, about 60 s.
 
+**Acting (default `acting: "talker"`, Rigpop Talk method, docs/CHARACTERS.md):** the jaw flap and blink are painted
+into the still, then the whole still gets one smooth sub-pixel life transform (breathe, sway, loudness lift); the
+action is a hard swap key a -> last key held 1.1-2.2 s and back, landed on the `on` word (no mid key b, no c<->b jabs).
+A scene `"host": {"pack": "hosts/dentist", "x": .72, "y": 1.0, "h": .62}` draws a host pack with `hosts/talker.py` over
+the still. `"acting": "legacy"` (project `ps2.acting` or per scene) keeps the old twos + stiff head snaps.
+
 Raster only, like every engine here: each shot is **three image-model stills of one framing** (key a = talking,
 b/c = the one small action), animated in code by `motion2d/ps2.py` (exaggerated PS2 jaw flap, blinks, stiff head
 snaps, low-res + bloom + slight aliasing finish). No image-to-video model, no 3D engine, no paid clips needed.

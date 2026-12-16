@@ -70,6 +70,9 @@ before your first reply; don't make the person wait on setup to hear from you.
   - **RULE 2:** direct it yourself. Ask only topic, format, voice, credit; decide the hook, characters, actions,
     SFX, captions yourself.
   - **Never SVG** (lint fails it). Raster only, in every engine.
+  - **Talking characters = Rigpop Talk method** (`hosts/talker.py`, docs/CHARACTERS.md): N pose images + patches, one
+    transform, procedural life, word-driven holds 1.1-2.2 s; never paste face patches separately; never add mid keys
+    or forced swaps to pass the hold gate.
   - **Treatment menu before any asset** (3 treatments, pick marked), even when a style is given.
   - **Storyboard stills approved by the person before the full render.** You looking at them is not approval.
   - **Fresh look every video:** look sheet first, never clone an example's set, mascot, palette or captions.

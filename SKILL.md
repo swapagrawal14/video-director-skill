@@ -16,6 +16,9 @@ description: Direct and produce outstanding, fully finished videos on ANY topic 
 > edit of the model sheet (`motion2d/flipbook.py`, `docs/FLIPBOOK.md`; `flipbook.py check` must PASS). Walks = `flipbook.py stride` + `FlipWalk` on a floor path (`motion2d/floor.py preview` must say FLOOR OK); talking poses = `TalkingFlipbook` + `PhonemeFace`; holds > 1.5 s = `flipbook.py holds` (moving-hold drawing). Cut-out puppets
 > (background characters, cheap holds only): `motion2d/cutout.py` (`Rig`, `Act`, `split_parts`). A video is finished only when `scripts/finish.py` prints
 > SHIPPABLE; never mux and deliver with plain ffmpeg.
+> **Talking characters / hosts = Rigpop Talk method (`hosts/talker.py`, docs/CHARACTERS.md):** N pose images + patches, one
+> transform, procedural life, word-driven holds 1.1-2.2 s; never paste face patches separately; never add mid keys or
+> forced swaps to pass the hold gate.
 
 > **RULE 2: direct it yourself, don't make the person explain.** The person gives a topic (and maybe a style). You
 > do the director's thinking: find the story hook (a real situation, e.g. a cricket ball to the cheek for ZMC

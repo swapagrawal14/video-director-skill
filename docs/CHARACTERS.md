@@ -1,5 +1,34 @@
 # Characters: painted cutout rigs (the Rigpop Motion way)
 
+## Talking characters (hosts, presenters, any character that talks to camera) - read first
+
+**Talking characters = Rigpop Talk method: N pose images + patches, one transform, procedural life, word-driven holds 1.1-2.2 s; never paste face patches separately; never add mid keys or forced swaps to pass the hold gate.**
+
+Module: `hosts/talker.py` (`Talker`, `Pack`, `GestureTrack`), the port of
+[Rigpop Talk](https://github.com/swapagrawal14/rigpop-talk) `drawChar()` + `gestureStep()`. Raster only, no joints,
+no limb rig, no puppet arms.
+
+| Rule | Why it was needed |
+|---|---|
+| Pose + mouth patch + blink patch are composited **in the character's own canvas** (every pose x mouth x blink combo precomposed and cached), then the whole drawing gets **one** `cv2.warpAffine` (translate / rotate / scale, sub-pixel) | Resizing the pose and the mouth separately (`int()` sizes) and pasting each with `hd.over()` (which rounds each position on its own) while the body bobs by fractional px made the mouth slide 1 px against the face: double edges, "overlapping" faces |
+| Procedural life on the **whole unit, every frame**: breathe (scale sine 0.6 %), slow sway (0.7 deg), small loudness-driven rotation / scale / lift. Smooth, never on twos, never random jitter | `HeadBob` on twos + `StopMo` jitter over the whole frame shook the host |
+| Gestures = hard swaps **base -> pose -> base**, picked by the spoken words (Hinglish + Hindi lexicon `talker.LEXICON`) with a seeded random fallback; each pose held **1.1-2.2 s**, then a **1.2-3.6 s** gap. Optional 2-3 frame settle pop on the swap, on the whole unit | Mid-key drawings and `fix_holds`-style forced weight-shift swaps every ~1.3 s (to pass the old 1.5 s hold gate) flipped the arms constantly |
+| Any number of poses: every pose in `pack.json` other than the base is a gesture (`gesture_poses=` to choose; `pose_for=` maps lexicon kinds wave/point/thumbs/open/think to pose names) | Rigpop Talk packs are not limited to 4 |
+
+```python
+import sys; sys.path.insert(0, 'hosts')
+from talker import Talker
+host = Talker('hosts/dentist', scale=0.64, words=WORDS, phonemes=PHON, env=ENV)   # visemes: phonemes > words > env
+host.precompose()                                   # every combo cached once
+info = host.draw(frame, t, x=1000, y=732)           # (x, y) = bottom centre of the canvas on screen
+host.mark(log, k, 'host', info)                     # MotionLog row with host/life/bbox/face/swap for motion_qa
+```
+Full-size image edits instead of a pack (talking-explainer rig): `Pack.from_edits(base, mouths={'A': a, 'O': o}, blink=b, region=head_box)`.
+With `acting.StopMo`: jitter only the plate (`stop.plate(bg, t)`) before drawing the host, `stop.finish(fr, t)` after.
+Preview any pack on any VO, with the old path side by side: `python3 hosts/demo_talker.py --vo s01.wav --ts s01.ts.json -o demo.mp4 --before-after ba.mp4`.
+QA: `motion_qa.py --check` POP gates (bbox jump outside a logged swap, swaps closer than 1 s, mouth offset vs body changing).
+The old paths stay behind flags: `render.py --legacy-host` (talking-explainer), `acting="legacy"` (PS2 skit).
+
 ## Lessons that cost a rejected video (read first)
 
 1. **Expression must never change by itself.** Pose packs where every drawing has its own face make each

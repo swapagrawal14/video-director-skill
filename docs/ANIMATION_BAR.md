@@ -9,6 +9,12 @@ text pills doing the explaining, FAILS, however glossy the drawings are.
 key (an image edit of the master, master as first reference) or a code in-between (`motion2d/inbetween.py`
 flow tween, `warp.py` pins). Never an AI video clip.
 
+## 0. Talking characters (hosts): the Rigpop Talk method
+**Talking characters = Rigpop Talk method: N pose images + patches, one transform, procedural life, word-driven holds 1.1-2.2 s; never paste face patches separately; never add mid keys or forced swaps to pass the hold gate.** `hosts/talker.py`, docs/CHARACTERS.md "Talking characters". The host's base pose may rest as long as
+the VO needs: breathe / sway / loudness lift on the whole unit keep it alive (logged `life=True`, no hold limit),
+and the face lip-syncs and blinks. Section 1 below (keys on twos) is for drawn ACTIONS in clay / stop-motion /
+flipbook looks, not for a talking host.
+
 ## 1. A gesture is several drawings
 One action = 3-5 keys: **anticipation -> action -> overshoot -> settle**. Point = hand pulls back, arm shoots
 out, finger overshoots, settles. Generate the keys from the master pose (same face, canvas, scale, feet line;
@@ -45,13 +51,17 @@ screen, never the only thing moving. **Mute test:** with sound off and captions 
 ## 5. Stop-motion finish (3D-toy, clay, Zack D looks)
 On twos, +-1 px plate jitter and tiny rotation per drawing, light flicker, grain, soft vignette:
 `acting.StopMo(W, H)`. Camera push and parallax on top. Flat illustrated looks: `StopMo(amp=0, flicker=0)`.
+**Never jitter a talking host:** `stop.plate(bg, t)` before the host is drawn, `stop.finish(fr, t)` after (grain and
+flicker over the whole frame are fine, positional jitter on the character is not).
 
 ## 6. Machine gates
 - `python3 scripts/lint.py <proj>`: action per VO line; custom renderers that draw characters must use the
   acting kit (Gesture or inbetween, Face/mouth, MotionLog). Kit bypass FAILS.
 - Render writes `motion.json` through `acting.MotionLog`.
-- `python3 scripts/motion_qa.py out.mp4 --check --chars`: FAILS frozen picture > 1.5 s, drawing held > 1.5 s,
-  slides, talking without lip-sync, missing motion.json.
+- `python3 scripts/motion_qa.py out.mp4 --check --chars`: FAILS frozen picture > 1.5 s, drawing held > 1.5 s
+  (not for `life=True` hosts), slides, talking without lip-sync, missing motion.json, and the **POP gates**: the
+  character's bbox jumps between frames with no logged pose swap, a host swaps poses more often than every 1 s
+  (`--min-swap`), the mouth patch offset vs the body changes frame to frame (`--face-tol`).
 - `motion_qa.py --check` also runs the **camera-only gate** (`scripts/camera_only.py`): > 10 % of the runtime that is one
   still moved by the camera FAILS. `scripts/anim_plan.py` FAILS a plan with a one-picture shot. See `docs/ANIMATION_METHODS.md`.
 - Then look at strips (`motion_qa.py out.mp4 --at ...`) yourself. Then `qa.py` must print QA PASSED.

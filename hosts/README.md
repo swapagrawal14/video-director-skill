@@ -11,6 +11,17 @@ differ from the base. Same format as `examples/screencast-wiki/host/` (built by 
 **Whenever a doctor or dentist appears in a video, use `hosts/dentist`** (she is drawn as herself). Generate
 extra poses for it (see "Add a pose") instead of drawing a new doctor.
 
+## Talking = `hosts/talker.py` (always)
+**Talking characters = Rigpop Talk method: N pose images + patches, one transform, procedural life, word-driven holds 1.1-2.2 s; never paste face patches separately; never add mid keys or forced swaps to pass the hold gate.**
+```python
+import sys; sys.path.insert(0, 'hosts')
+from talker import Talker
+host = Talker('hosts/dentist', scale=0.64, words=WORDS, phonemes=PHON, env=ENV)
+info = host.draw(frame_uint8, t, x, y_bottom); host.mark(log, k, 'host', info)
+```
+Any number of poses (every pose except the base is a gesture). Preview on a VO: `python3 hosts/demo_talker.py
+--vo s01.wav --ts s01.ts.json -o demo.mp4 [--before-after ba.mp4]`. Details: docs/CHARACTERS.md "Talking characters".
+
 ## pack.json
 ```
 poses       {name: file}            full-body PNGs, all the same size (already cropped to one shared box)
@@ -18,8 +29,8 @@ mouth       {rest|A|O|E: {file,x,y,w,h}}   patch + top-left offset inside the po
 blink       {file,x,y,w,h}          eyes-closed patch;  eyes_rest = the open-eyes patch at the same box
 crop        [x0,y0,x1,y1]           crop applied to the raw edits (info only)
 ```
-A frame = `poses[pose]` → paste `mouth[shape]` at (x, y) → paste `blink` at (x, y) when blinking with the mouth at rest.
-Poses switch on hard cuts at beat starts; never morph between them.
+A frame = `poses[pose]` → `mouth[shape]` at (x, y) → `blink` at (x, y), composited in the pose canvas, then ONE transform
+for the whole drawing (`Talker` does this). Poses switch on hard cuts (base -> pose -> base); never morph between them.
 
 ## In screencast
 Copy (or symlink) the pack to the project's `host/` dir and name poses per beat in `script.json`:
@@ -33,19 +44,11 @@ sway, talk bob and a squash-settle on each pose cut, and uses `wave` for the out
 script.json sets the size (default .46 of the 668×1125 canvas).
 
 ## In handdrawn (talking-explainer)
-`handdrawn/examples/talking-explainer/render.py` uses the same diff-patch face rig, but reads full-size edits
-(`char_base`, `char_mA`, `char_mO`, `char_blink`). With a pack, build those frames directly instead of diffing:
-```python
-pk = json.load(open('hosts/dentist/pack.json')); P = 'hosts/dentist/'
-def host(pose='talk', mouth='rest', blink=False):
-    im = Image.open(P + pk['poses'][pose]).convert('RGBA')
-    m = pk['mouth'][mouth]; im.alpha_composite(Image.open(P + m['file']).convert('RGBA'), (m['x'], m['y']))
-    if blink: b = pk['blink']; im.alpha_composite(Image.open(P + b['file']).convert('RGBA'), (b['x'], b['y']))
-    return im
-CHAR = {k: sc(host('talk', k)) for k in ('rest', 'A', 'O')}; CHAR_BLINK = sc(host('talk', 'rest', True))
-```
-Pick the pose per scene (e.g. `explain` while a diagram draws on, `point` toward it, `thumbs` on the outro).
-In motion2d / three.js engines use the pose PNGs the same way (pose per beat on hard cuts + mouth/blink patches).
+`handdrawn/examples/talking-explainer/render.py` builds a `talker.Pack.from_edits(char_base, mouths, blink)` from its
+full-size edits and draws it with `Talker` (`--legacy-host` = the old resized-copy path). With a pack, in any handdrawn
+render: `h = hd.host('dentist', scale=.64, words=WORDS, phonemes=PHON)` then `h.draw(f, t, x, y_bottom)`.
+Never build `CHAR = {...}` dicts of separately resized images pasted with `over()` (the mouth slides 1 px).
+In motion2d: `acting.talker('hosts/dentist', ...)`; in a PS2 skit: scene `"host": {"pack": "hosts/dentist", "x": .72, "h": .62}`.
 
 ## Build or extend a pack
 1. Generate the base once on flat chroma green `#00FF00` (closed smile, eyes open, arms down, whole upper body in frame).
