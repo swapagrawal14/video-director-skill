@@ -222,10 +222,12 @@ for _r, _ds, _fs in os.walk(d):
         _t = open(os.path.join(_r, _f), encoding='utf-8', errors='ignore').read()
         _uses_chars = _chars or re.search(r"pose_|host|char\(|Cast\(", _t)
         if not _uses_chars: continue
-        _kit = re.search(r'\b(acting|posepack|inbetween|cartoon|headrig)\b', _t)
+        _kit = re.search(r'\b(acting|posepack|inbetween|cartoon|headrig|talker|Talker)\b', _t)
+        _talker = re.search(r'\bTalker\(|\btalker\(|hd\.host\(', _t)        # Rigpop Talk host: word-driven pose swaps, one unit
         if not _kit: _AB.append(f'{_f}: custom renderer draws characters without the acting kit (motion2d/acting.py, posepack, inbetween); kit bypass')
-        if not re.search(r'Gesture\(|inbetween|tween\(', _t): _AB.append(f'{_f}: characters only hard-cut between single stills; each gesture needs 3-5 drawn keys (acting.Gesture) or inbetween.py')
-        if not re.search(r'Face\(|mouth|viseme|align', _t): _AB.append(f'{_f}: no lip-sync/blink for on-screen characters (acting.Face, scripts/mouth.py, align.py)')
+        if not _talker and not re.search(r'Gesture\(|inbetween|tween\(', _t): _AB.append(f'{_f}: characters only hard-cut between single stills; each gesture needs 3-5 drawn keys (acting.Gesture) or inbetween.py; a talking host uses hosts/talker.Talker')
+        if not _talker and not re.search(r'Face\(|mouth|viseme|align', _t): _AB.append(f'{_f}: no lip-sync/blink for on-screen characters (acting.Face, scripts/mouth.py, align.py)')
+        if re.search(r'Gesture\(', _t) and re.search(r'\bhost\b', _t) and not _talker: W.append(f'{_f}: talking host drawn with acting.Gesture keys; hosts use hosts/talker.Talker (Rigpop Talk method, docs/CHARACTERS.md)')
         if re.search(r'Gesture\(', _t) and not re.search(r'speech_beats|GESTURE_WORDS', _t): _AB.append(f'{_f}: gestures not driven by the VO words; build the track with acting.speech_beats (timer-cycled gestures read as random)')
         if not re.search(r'MotionLog', _t): _AB.append(f'{_f}: no acting.MotionLog; motion_qa.py --check cannot verify holds/slides')
         if re.search(r'Image\.blend\([^)]*pose', _t): W.append(f'{_f}: cross-dissolving poses looks like ghosting; use drawn keys or inbetween.py')
